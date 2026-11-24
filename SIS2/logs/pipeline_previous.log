@@ -1,0 +1,164 @@
+2026-11-24 20:03:46 | INFO    | main       | Pipeline started - stages: collect -> produce -> consume -> validate -> clean -> load -> analyze -> verify
+2026-11-24 20:03:46 | INFO    | main       | ----------------------------------------------------------------------
+2026-11-24 20:03:46 | INFO    | main       | STAGE: COLLECT
+2026-11-24 20:03:46 | INFO    | api_client | Collecting paintings from https://api.artic.edu/api/v1/artworks/search (6 eras x up to 200 records)
+2026-11-24 20:03:49 | INFO    | api_client | [Before 1500] page 1 -> 100 records (available in API: 228)
+2026-11-24 20:03:50 | INFO    | api_client | [Before 1500] page 2 -> 100 records (available in API: 228)
+2026-11-24 20:03:51 | INFO    | api_client | [1500-1699] page 1 -> 100 records (available in API: 552)
+2026-11-24 20:03:53 | INFO    | api_client | [1500-1699] page 2 -> 100 records (available in API: 552)
+2026-11-24 20:03:54 | INFO    | api_client | [1700-1799] page 1 -> 100 records (available in API: 370)
+2026-11-24 20:03:56 | INFO    | api_client | [1700-1799] page 2 -> 100 records (available in API: 370)
+2026-11-24 20:03:57 | INFO    | api_client | [1800-1899] page 1 -> 100 records (available in API: 920)
+2026-11-24 20:03:59 | INFO    | api_client | [1800-1899] page 2 -> 100 records (available in API: 920)
+2026-11-24 20:04:01 | INFO    | api_client | [1900-1945] page 1 -> 100 records (available in API: 715)
+2026-11-24 20:04:02 | INFO    | api_client | [1900-1945] page 2 -> 100 records (available in API: 715)
+2026-11-24 20:04:04 | INFO    | api_client | [1946-present] page 1 -> 100 records (available in API: 976)
+2026-11-24 20:04:05 | INFO    | api_client | [1946-present] page 2 -> 100 records (available in API: 976)
+2026-11-24 20:04:05 | INFO    | api_client | Collected 1200 records in total
+2026-11-24 20:04:05 | INFO    | api_client | Raw data saved: raw_artworks.json and raw_data.csv
+2026-11-24 20:04:05 | INFO    | main       | ----------------------------------------------------------------------
+2026-11-24 20:04:05 | INFO    | main       | STAGE: PRODUCE
+2026-11-24 20:04:05 | INFO    | kafka      | Connected to Kafka cluster, brokers: {1: 'localhost:9092'}
+2026-11-24 20:04:05 | INFO    | kafka      | Topic 'aic-artworks' already exists (3 partitions) - reusing it
+2026-11-24 20:04:05 | INFO    | producer   | Publishing 1200 records to topic 'aic-artworks' (run_id=2a232fcceb9a)
+2026-11-24 20:04:05 | INFO    | producer   |   queued 200 / 1200 messages
+2026-11-24 20:04:05 | INFO    | producer   |   queued 400 / 1200 messages
+2026-11-24 20:04:05 | INFO    | producer   |   queued 600 / 1200 messages
+2026-11-24 20:04:05 | INFO    | producer   |   queued 800 / 1200 messages
+2026-11-24 20:04:05 | INFO    | producer   |   queued 1000 / 1200 messages
+2026-11-24 20:04:05 | INFO    | producer   |   queued 1200 / 1200 messages
+2026-11-24 20:04:06 | INFO    | producer   | PRODUCER DONE: published=1200 failed=0 per_partition={0: 389, 1: 406, 2: 405} (0.56s)
+2026-11-24 20:04:06 | INFO    | main       | ----------------------------------------------------------------------
+2026-11-24 20:04:06 | INFO    | main       | STAGE: CONSUME
+2026-11-24 20:04:06 | INFO    | kafka      | Connected to Kafka cluster, brokers: {1: 'localhost:9092'}
+2026-11-24 20:04:06 | INFO    | consumer   | Consuming from 'aic-artworks' (group=aic-artworks-consumer, expected=1200, run_id filter=2a232fcceb9a, idle timeout=20.0s)
+2026-11-24 20:04:06 | INFO    | consumer   | Assigned partitions: [0, 1, 2]
+2026-11-24 20:04:06 | INFO    | consumer   |   consumed 200 messages
+2026-11-24 20:04:06 | INFO    | consumer   |   consumed 400 messages
+2026-11-24 20:04:06 | INFO    | consumer   |   consumed 600 messages
+2026-11-24 20:04:06 | INFO    | consumer   |   consumed 800 messages
+2026-11-24 20:04:06 | INFO    | consumer   |   consumed 1000 messages
+2026-11-24 20:04:06 | INFO    | consumer   |   consumed 1200 messages
+2026-11-24 20:04:06 | INFO    | consumer   | CONSUMER DONE: consumed=1200 failed=0 skipped_other_runs=0 stop_reason='expected number of messages reached (1200)' (0.12s)
+2026-11-24 20:04:06 | INFO    | main       | ----------------------------------------------------------------------
+2026-11-24 20:04:06 | INFO    | main       | STAGE: VALIDATE
+2026-11-24 20:04:06 | INFO    | validator  | Validating 1204 records (1200 received from Kafka + 4 test records) with 12 rules
+2026-11-24 20:04:07 | INFO    | validator  | VALIDATION DONE: valid=1192 invalid=12 (real=8, test=4), test records detected 4/4
+2026-11-24 20:04:07 | INFO    | validator  |   TEST-1 invalid id, blank title, missing department (R1, R2, R4) -> detected=True
+2026-11-24 20:04:07 | INFO    | validator  |       - title: R2 title must not be blank (value='   ')
+2026-11-24 20:04:07 | INFO    | validator  |       - artwork_id: R1 id must be > 0 (value=-101)
+2026-11-24 20:04:07 | INFO    | validator  |       - department_title: required value is missing (value=None)
+2026-11-24 20:04:07 | INFO    | validator  |   TEST-2 future year, end before start, impossible colour (R6, R7, R11, R12) -> detected=True
+2026-11-24 20:04:07 | INFO    | validator  |       - row: R11 date_end is earlier than date_start (value='row values')
+2026-11-24 20:04:07 | INFO    | validator  |       - row: R12 color h/s/l must be all present or all missing (value='row values')
+2026-11-24 20:04:07 | INFO    | validator  |       - date_start: R6 year out of range (value=2150)
+2026-11-24 20:04:07 | INFO    | validator  |       - color_h: R7 hue must be 0-360 (value=420.0)
+2026-11-24 20:04:07 | INFO    | validator  |       - color_s: R7 saturation must be 0-100 (value=150.0)
+2026-11-24 20:04:07 | INFO    | validator  |   TEST-3 wrong category, non-boolean flag, bad timestamp, negative size (R3, R5, R9, R10) -> detected=True
+2026-11-24 20:04:07 | INFO    | validator  |       - artwork_type_title: R3 artwork type not allowed (value='Sculpture')
+2026-11-24 20:04:07 | INFO    | validator  |       - is_public_domain: wrong data type, cannot convert to 'boolean' (value='maybe')
+2026-11-24 20:04:07 | INFO    | validator  |       - height_cm: R9 height must be in (0, 3000) cm (value=-5.0)
+2026-11-24 20:04:07 | INFO    | validator  |       - updated_at: R10 updated_at is not a valid date/time (value='not-a-date')
+2026-11-24 20:04:07 | INFO    | validator  |   TEST-4 wrong data types: text instead of numbers (R1, R6, R8) -> detected=True
+2026-11-24 20:04:07 | INFO    | validator  |       - date_end: wrong data type, cannot convert to 'Int64' (value='nineteenth century')
+2026-11-24 20:04:07 | INFO    | validator  |       - date_start: wrong data type, cannot convert to 'Int64' (value='nineteenth century')
+2026-11-24 20:04:07 | INFO    | validator  |       - colorfulness: R8 colorfulness must be >= 0 (value=-3.5)
+2026-11-24 20:04:07 | INFO    | validator  |       - artwork_id: wrong data type, cannot convert to 'Int64' (value='ABC')
+2026-11-24 20:04:07 | INFO    | main       | ----------------------------------------------------------------------
+2026-11-24 20:04:07 | INFO    | main       | STAGE: CLEAN
+2026-11-24 20:04:07 | INFO    | cleaner    | [0 input] validated records received | rows=1192 rows_in=1192
+2026-11-24 20:04:07 | INFO    | cleaner    | [1 missing analysis] columns with missing values | rows=1192 columns_with_missing=13 missing_cells=1684
+2026-11-24 20:04:07 | INFO    | cleaner    | [2 duplicates] exact duplicate rows and repeated artwork_id removed | rows=1192 exact_duplicates_removed=0 id_duplicates_removed=0
+2026-11-24 20:04:07 | INFO    | cleaner    | [3 type conversion] ids/years -> Int64, measures -> float64, flags -> boolean, timestamps -> datetime64[UTC] | rows=1192 
+2026-11-24 20:04:07 | INFO    | cleaner    | [4 text normalisation] NFKC unicode, trimmed/collapsed spaces, empty -> NaN, medium lowercase, place of origin title-case | rows=1192 
+2026-11-24 20:04:07 | INFO    | cleaner    | [5 missing values] filled / derived / imputed / dropped | rows=1192 date_start_missing_rows_dropped=0 date_end_filled_from_start=0 artist_title_filled=121 size_text_rejected_implausible=1 size_parsed_from_text=12 size_still_missing=55 place_of_origin_filled=0 style_title_filled=418 medium_display_filled=0 classification_title_filled=0 colorfulness_imputed_dept_median=79 color_hsl_missing_kept_as_unknown=93
+2026-11-24 20:04:07 | INFO    | cleaner    | [6 feature engineering] 18 derived columns created with NumPy | rows=1192 new_columns=18
+2026-11-24 20:04:07 | INFO    | cleaner    | [7 filtering] multi-condition subsets saved | rows=1192 colorful_public_domain_1800s=83 large_modern_cool=23
+2026-11-24 20:04:07 | INFO    | cleaner    | [8 groupby] aggregations by era, department and colour family | rows=1192 eras=6 departments=6 color_families=10
+2026-11-24 20:04:07 | INFO    | cleaner    | [9 reshaping] pivot_table era x color_family; melt of colour metrics to long format | rows=1192 pivot_shape=(6, 10) melted_rows=3390
+2026-11-24 20:04:07 | INFO    | cleaner    | CLEANING DONE: 1192 -> 1192 rows, 48 columns
+2026-11-24 20:04:07 | INFO    | main       | ----------------------------------------------------------------------
+2026-11-24 20:04:07 | INFO    | main       | STAGE: LOAD + IDEMPOTENCY TEST
+2026-11-24 20:04:07 | INFO    | loader     | Idempotency test: loading the same dataset twice
+2026-11-24 20:04:07 | INFO    | loader     | LOAD DONE: processed=1192 inserted=0 updated=0 unchanged=1192 rows_in_table=1192
+2026-11-24 20:04:07 | INFO    | loader     | LOAD DONE: processed=1192 inserted=0 updated=0 unchanged=1192 rows_in_table=1192
+2026-11-24 20:04:07 | INFO    | loader     | IDEMPOTENCY TEST PASSED: rows 1192 -> 1192, checksum unchanged
+2026-11-24 20:04:07 | INFO    | loader     | SQL check '1. Total number of stored paintings' -> 1 row(s)
+2026-11-24 20:04:07 | INFO    | loader     | SQL check '2. Duplicate check (must return no rows)' -> 0 row(s)
+2026-11-24 20:04:07 | INFO    | loader     | SQL check '3. Required columns must not be NULL (all counts must be 0)' -> 1 row(s)
+2026-11-24 20:04:07 | INFO    | loader     | SQL check '4. Value ranges in the database' -> 1 row(s)
+2026-11-24 20:04:07 | INFO    | loader     | SQL check '5. Paintings per era' -> 6 row(s)
+2026-11-24 20:04:07 | INFO    | loader     | SQL check '6. Top 10 departments (JOIN with lookup table)' -> 6 row(s)
+2026-11-24 20:04:07 | INFO    | loader     | SQL check '7. Most common colour family in every era' -> 6 row(s)
+2026-11-24 20:04:07 | INFO    | loader     | SQL check '8. Five most colourful paintings' -> 5 row(s)
+2026-11-24 20:04:07 | INFO    | loader     | SQL check '9. Orphan check: every painting has an existing department (must return no rows)' -> 0 row(s)
+2026-11-24 20:04:07 | INFO    | loader     | SQL check '10. History of loading runs (idempotency evidence)' -> 4 row(s)
+2026-11-24 20:04:07 | INFO    | main       | ----------------------------------------------------------------------
+2026-11-24 20:04:07 | INFO    | main       | STAGE: ANALYZE
+2026-11-24 20:04:07 | INFO    | analysis   | EDA on 1192 rows x 51 columns loaded from SQLite
+2026-11-24 20:04:07 | INFO    | analysis   | Figure saved: figures/fig1_paintings_per_era.png
+2026-11-24 20:04:08 | INFO    | analysis   | Figure saved: figures/fig2_color_family_by_era.png
+2026-11-24 20:04:08 | INFO    | analysis   | Figure saved: figures/fig3_color_timeline.png
+2026-11-24 20:04:08 | INFO    | analysis   | Figure saved: figures/fig4_saturation_lightness_by_era.png
+2026-11-24 20:04:08 | INFO    | analysis   | Figure saved: figures/fig5_colorfulness_by_department.png
+2026-11-24 20:04:08 | INFO    | analysis   | Figure saved: figures/fig6_size_by_era.png
+2026-11-24 20:04:08 | INFO    | analysis   | Figure saved: figures/fig7_correlation_heatmap.png
+2026-11-24 20:04:08 | INFO    | analysis   | FINDING: The cleaned dataset contains 1192 paintings from 6 departments, created between -1295 and 1990.
+2026-11-24 20:04:08 | INFO    | analysis   | FINDING: The most common dominant colour family overall is Orange (385 paintings); 93 paintings have no colour data.
+2026-11-24 20:04:08 | INFO    | analysis   | FINDING: Warm dominant colours make up 79.3% of paintings in 'Before 1500' and 61.1% in '1946-present'.
+2026-11-24 20:04:08 | INFO    | analysis   | FINDING: Median saturation changes from 50.0 ('Before 1500') to 48.0 ('1946-present'); median lightness from 49.0 to 48.0.
+2026-11-24 20:04:08 | INFO    | analysis   | FINDING: Median colourfulness: 37.06 in 'Before 1500' vs 24.09 in '1946-present'.
+2026-11-24 20:04:08 | INFO    | analysis   | FINDING: Median painting area grows from 0.373 m2 ('Before 1500') to 2.0 m2 ('1946-present').
+2026-11-24 20:04:08 | INFO    | analysis   | FINDING: Spearman correlation year vs saturation = -0.02, year vs lightness = -0.06, year vs log10(area) = 0.33.
+2026-11-24 20:04:08 | INFO    | analysis   | FINDING: 67.1% of the paintings are in the public domain; 25.8% are currently on view in the museum.
+2026-11-24 20:04:08 | INFO    | main       | ----------------------------------------------------------------------
+2026-11-24 20:04:08 | INFO    | main       | STAGE: VERIFY
+2026-11-24 20:04:08 | INFO    | verify     | ======================================================================
+2026-11-24 20:04:08 | INFO    | verify     | PIPELINE VERIFICATION
+2026-11-24 20:04:08 | INFO    | verify     |   collected_from_api           1200
+2026-11-24 20:04:08 | INFO    | verify     |   published_to_kafka           1200
+2026-11-24 20:04:08 | INFO    | verify     |   consumed_from_kafka          1200
+2026-11-24 20:04:08 | INFO    | verify     |   test_records_added           4
+2026-11-24 20:04:08 | INFO    | verify     |   validated_total              1204
+2026-11-24 20:04:08 | INFO    | verify     |   valid_records                1192
+2026-11-24 20:04:08 | INFO    | verify     |   invalid_records_total        12
+2026-11-24 20:04:08 | INFO    | verify     |   invalid_real_records         8
+2026-11-24 20:04:08 | INFO    | verify     |   invalid_test_records         4
+2026-11-24 20:04:08 | INFO    | verify     |   records_after_cleaning       1192
+2026-11-24 20:04:08 | INFO    | verify     |   records_stored_in_sqlite     1192
+2026-11-24 20:04:08 | INFO    | verify     |   [PASS] At least 200 records collected
+2026-11-24 20:04:08 | INFO    | verify     |   [PASS] Every collected record was published to Kafka
+2026-11-24 20:04:08 | INFO    | verify     |   [PASS] Every published message was consumed
+2026-11-24 20:04:08 | INFO    | verify     |   [PASS] At least 200 messages published and consumed
+2026-11-24 20:04:08 | INFO    | verify     |   [PASS] Validated = consumed + test records
+2026-11-24 20:04:08 | INFO    | verify     |   [PASS] Valid + invalid = validated
+2026-11-24 20:04:08 | INFO    | verify     |   [PASS] All test records detected as invalid
+2026-11-24 20:04:08 | INFO    | verify     |   [PASS] No test record reached the cleaned dataset
+2026-11-24 20:04:08 | INFO    | verify     |   [PASS] Stored records = cleaned records
+2026-11-24 20:04:08 | INFO    | verify     |   [PASS] Database contains exactly the cleaned artwork ids
+2026-11-24 20:04:08 | INFO    | verify     |   [PASS] No duplicate artwork_id in the database
+2026-11-24 20:04:08 | INFO    | verify     |   [PASS] Repeated loading creates no duplicates and changes nothing
+2026-11-24 20:04:08 | INFO    | verify     | ALL CHECKS PASSED
+2026-11-24 20:04:08 | INFO    | verify     | ======================================================================
+2026-11-24 20:04:08 | INFO    | main       | ----------------------------------------------------------------------
+2026-11-24 20:04:08 | INFO    | main       | Pipeline finished. Stage durations: collect=19.2s, produce=0.8s, consume=0.3s, validate=0.2s, clean=0.1s, load=0.2s, analyze=1.5s, verify=0.0s
+2026-11-24 20:10:55 | INFO    | kafka      | Connected to Kafka cluster, brokers: {1: 'localhost:9092'}
+2026-11-24 20:10:55 | INFO    | kafka      | Topic 'aic-artworks' already exists (3 partitions) - reusing it
+2026-11-24 20:10:55 | INFO    | producer   | Publishing 1200 records to topic 'aic-artworks' (run_id=e7e9a322efb1)
+2026-11-24 20:10:55 | INFO    | producer   |   queued 200 / 1200 messages
+2026-11-24 20:10:55 | INFO    | producer   |   queued 400 / 1200 messages
+2026-11-24 20:10:55 | INFO    | producer   |   queued 600 / 1200 messages
+2026-11-24 20:10:55 | INFO    | producer   |   queued 800 / 1200 messages
+2026-11-24 20:10:55 | INFO    | producer   |   queued 1000 / 1200 messages
+2026-11-24 20:10:55 | INFO    | producer   |   queued 1200 / 1200 messages
+2026-11-24 20:10:56 | INFO    | producer   | PRODUCER DONE: published=1200 failed=0 per_partition={0: 389, 1: 406, 2: 405} (0.15s)
+2026-11-24 20:11:32 | INFO    | kafka      | Connected to Kafka cluster, brokers: {1: 'localhost:9092'}
+2026-11-24 20:11:32 | INFO    | consumer   | Consuming from 'aic-artworks' (group=aic-artworks-consumer, expected=None, run_id filter=None, idle timeout=10.0s)
+2026-11-24 20:11:32 | INFO    | consumer   | Assigned partitions: [0, 1, 2]
+2026-11-24 20:11:32 | INFO    | consumer   |   consumed 200 messages
+2026-11-24 20:11:32 | INFO    | consumer   |   consumed 400 messages
+2026-11-24 20:11:32 | INFO    | consumer   |   consumed 600 messages
+2026-11-24 20:11:32 | INFO    | consumer   |   consumed 800 messages
+2026-11-24 20:11:32 | INFO    | consumer   |   consumed 1000 messages
+2026-11-24 20:11:32 | INFO    | consumer   |   consumed 1200 messages
+2026-11-24 20:11:43 | INFO    | consumer   | CONSUMER DONE: consumed=1200 failed=0 skipped_other_runs=0 stop_reason='no new messages for 10.0s' (10.30s)

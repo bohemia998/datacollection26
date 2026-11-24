@@ -1,0 +1,193 @@
+{
+  "cleaned_at": "2026-11-24T15:14:39+00:00",
+  "rows_in": 1192,
+  "rows_out": 1192,
+  "rows_removed": 0,
+  "columns_out": 48,
+  "exact_duplicates_removed": 0,
+  "id_duplicates_removed": 0,
+  "missing_before": {
+    "fiscal_year": 446,
+    "style_title": 418,
+    "artist_title": 121,
+    "color_h": 93,
+    "color_s": 93,
+    "color_l": 93,
+    "color_percentage": 93,
+    "colorfulness": 79,
+    "image_id": 79,
+    "height_cm": 67,
+    "width_cm": 65,
+    "dimensions": 36,
+    "date_display": 1
+  },
+  "missing_after": {
+    "artist_age_at_creation": 668,
+    "artist_death_year": 654,
+    "artist_birth_year": 629,
+    "fiscal_year": 446,
+    "color_h": 93,
+    "color_s": 93,
+    "color_l": 93,
+    "hex_color": 93,
+    "image_id": 79,
+    "height_cm": 55,
+    "size_source": 55,
+    "area_cm2": 55,
+    "log10_area": 55,
+    "aspect_ratio": 55,
+    "width_cm": 53,
+    "date_display": 1
+  },
+  "missing_handling": {
+    "date_start_missing_rows_dropped": 0,
+    "date_end_filled_from_start": 0,
+    "artist_title_filled": 121,
+    "size_text_rejected_implausible": 1,
+    "size_parsed_from_text": 12,
+    "size_still_missing": 55,
+    "place_of_origin_filled": 0,
+    "style_title_filled": 418,
+    "medium_display_filled": 0,
+    "classification_title_filled": 0,
+    "colorfulness_imputed_dept_median": 79,
+    "color_hsl_missing_kept_as_unknown": 93
+  },
+  "filters": {
+    "colorful_public_domain_1800s": {
+      "conditions": "is_public_domain AND era == '1800-1899' AND colorfulness > median AND color known",
+      "rows": 83
+    },
+    "large_modern_cool": {
+      "conditions": "era in (1900-1945, 1946-present) AND size in (Large, Monumental) AND color_temperature == 'Cool'",
+      "rows": 23
+    }
+  },
+  "dtypes": {
+    "artwork_id": "Int64",
+    "title": "str",
+    "main_reference_number": "str",
+    "artist_title": "str",
+    "artist_nationality": "str",
+    "artist_birth_year": "Int64",
+    "artist_death_year": "Int64",
+    "date_start": "Int64",
+    "date_end": "Int64",
+    "date_display": "str",
+    "year_mid": "int64",
+    "era": "category",
+    "century": "int64",
+    "artwork_age_years": "int64",
+    "dating_span_years": "int64",
+    "artist_age_at_creation": "Int64",
+    "place_of_origin": "str",
+    "medium_display": "str",
+    "medium_category": "str",
+    "style_title": "str",
+    "classification_title": "str",
+    "department_id": "str",
+    "department_title": "str",
+    "is_public_domain": "boolean",
+    "is_on_view": "boolean",
+    "height_cm": "float64",
+    "width_cm": "float64",
+    "size_source": "str",
+    "area_cm2": "float64",
+    "log10_area": "float64",
+    "aspect_ratio": "float64",
+    "orientation": "str",
+    "size_category": "str",
+    "colorfulness": "float64",
+    "colorfulness_imputed": "bool",
+    "colorfulness_z": "float64",
+    "is_colorful": "bool",
+    "color_h": "float64",
+    "color_s": "float64",
+    "color_l": "float64",
+    "color_family": "str",
+    "color_temperature": "str",
+    "hex_color": "str",
+    "image_id": "str",
+    "fiscal_year": "Int64",
+    "source_updated_at": "datetime64[us, UTC]",
+    "updated_at": "datetime64[us, UTC]",
+    "collection_era": "str"
+  },
+  "steps": [
+    {
+      "step": "0 input",
+      "detail": "validated records received",
+      "rows": 1192,
+      "rows_in": 1192
+    },
+    {
+      "step": "1 missing analysis",
+      "detail": "columns with missing values",
+      "rows": 1192,
+      "columns_with_missing": 13,
+      "missing_cells": 1684
+    },
+    {
+      "step": "2 duplicates",
+      "detail": "exact duplicate rows and repeated artwork_id removed",
+      "rows": 1192,
+      "exact_duplicates_removed": 0,
+      "id_duplicates_removed": 0
+    },
+    {
+      "step": "3 type conversion",
+      "detail": "ids/years -> Int64, measures -> float64, flags -> boolean, timestamps -> datetime64[UTC]",
+      "rows": 1192
+    },
+    {
+      "step": "4 text normalisation",
+      "detail": "NFKC unicode, trimmed/collapsed spaces, empty -> NaN, medium lowercase, place of origin title-case",
+      "rows": 1192
+    },
+    {
+      "step": "5 missing values",
+      "detail": "filled / derived / imputed / dropped",
+      "rows": 1192,
+      "date_start_missing_rows_dropped": 0,
+      "date_end_filled_from_start": 0,
+      "artist_title_filled": 121,
+      "size_text_rejected_implausible": 1,
+      "size_parsed_from_text": 12,
+      "size_still_missing": 55,
+      "place_of_origin_filled": 0,
+      "style_title_filled": 418,
+      "medium_display_filled": 0,
+      "classification_title_filled": 0,
+      "colorfulness_imputed_dept_median": 79,
+      "color_hsl_missing_kept_as_unknown": 93
+    },
+    {
+      "step": "6 feature engineering",
+      "detail": "18 derived columns created with NumPy",
+      "rows": 1192,
+      "new_columns": 18
+    },
+    {
+      "step": "7 filtering",
+      "detail": "multi-condition subsets saved",
+      "rows": 1192,
+      "colorful_public_domain_1800s": 83,
+      "large_modern_cool": 23
+    },
+    {
+      "step": "8 groupby",
+      "detail": "aggregations by era, department and colour family",
+      "rows": 1192,
+      "eras": 6,
+      "departments": 6,
+      "color_families": 10
+    },
+    {
+      "step": "9 reshaping",
+      "detail": "pivot_table era x color_family; melt of colour metrics to long format",
+      "rows": 1192,
+      "pivot_shape": "(6, 10)",
+      "melted_rows": 3390
+    }
+  ]
+}

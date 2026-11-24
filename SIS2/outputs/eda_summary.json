@@ -1,0 +1,438 @@
+{
+  "generated_at": "2026-11-24T15:14:40+00:00",
+  "shape": {
+    "rows": 1192,
+    "columns": 51
+  },
+  "dtypes": {
+    "artwork_id": "int64",
+    "title": "str",
+    "main_reference_number": "str",
+    "artist_title": "str",
+    "artist_nationality": "str",
+    "artist_birth_year": "float64",
+    "artist_death_year": "float64",
+    "date_start": "int64",
+    "date_end": "int64",
+    "date_display": "str",
+    "year_mid": "int64",
+    "era": "category",
+    "century": "int64",
+    "artwork_age_years": "int64",
+    "dating_span_years": "int64",
+    "artist_age_at_creation": "float64",
+    "place_of_origin": "str",
+    "medium_display": "str",
+    "medium_category": "str",
+    "style_title": "str",
+    "classification_title": "str",
+    "department_pk": "int64",
+    "is_public_domain": "boolean",
+    "is_on_view": "boolean",
+    "height_cm": "float64",
+    "width_cm": "float64",
+    "size_source": "str",
+    "area_cm2": "float64",
+    "log10_area": "float64",
+    "aspect_ratio": "float64",
+    "orientation": "str",
+    "size_category": "str",
+    "colorfulness": "float64",
+    "colorfulness_imputed": "boolean",
+    "colorfulness_z": "float64",
+    "is_colorful": "boolean",
+    "color_h": "float64",
+    "color_s": "float64",
+    "color_l": "float64",
+    "color_family": "str",
+    "color_temperature": "str",
+    "hex_color": "str",
+    "image_id": "str",
+    "fiscal_year": "float64",
+    "source_updated_at": "str",
+    "updated_at": "datetime64[us, UTC]",
+    "collection_era": "str",
+    "record_hash": "str",
+    "loaded_at": "str",
+    "last_modified_at": "str",
+    "department_title": "str"
+  },
+  "describe_numeric": [
+    {
+      "column": "date_start",
+      "count": 1192.0,
+      "mean": 1746.21,
+      "std": 235.89,
+      "min": -1295.0,
+      "25%": 1623.75,
+      "50%": 1798.0,
+      "75%": 1915.0,
+      "max": 1990.0
+    },
+    {
+      "column": "color_h",
+      "count": 1099.0,
+      "mean": 64.36,
+      "std": 72.97,
+      "min": 0.0,
+      "25%": 37.0,
+      "50%": 41.0,
+      "75%": 51.0,
+      "max": 359.0
+    },
+    {
+      "column": "color_s",
+      "count": 1099.0,
+      "mean": 38.68,
+      "std": 26.72,
+      "min": 0.0,
+      "25%": 13.0,
+      "50%": 40.0,
+      "75%": 58.0,
+      "max": 99.0
+    },
+    {
+      "column": "color_l",
+      "count": 1099.0,
+      "mean": 49.08,
+      "std": 11.19,
+      "min": 7.0,
+      "25%": 42.0,
+      "50%": 48.0,
+      "75%": 54.0,
+      "max": 94.0
+    },
+    {
+      "column": "colorfulness",
+      "count": 1192.0,
+      "mean": 25.21,
+      "std": 19.87,
+      "min": 0.0,
+      "25%": 6.46,
+      "50%": 24.09,
+      "75%": 37.79,
+      "max": 124.8
+    },
+    {
+      "column": "height_cm",
+      "count": 1137.0,
+      "mean": 90.77,
+      "std": 59.53,
+      "min": 6.0,
+      "25%": 47.0,
+      "50%": 76.0,
+      "75%": 121.0,
+      "max": 448.0
+    },
+    {
+      "column": "width_cm",
+      "count": 1139.0,
+      "mean": 101.57,
+      "std": 127.12,
+      "min": 2.0,
+      "25%": 43.5,
+      "50%": 69.0,
+      "75%": 111.5,
+      "max": 1945.0
+    },
+    {
+      "column": "area_cm2",
+      "count": 1137.0,
+      "mean": 11817.7,
+      "std": 18406.41,
+      "min": 54.0,
+      "25%": 2365.0,
+      "50%": 5336.0,
+      "75%": 12610.0,
+      "max": 185136.0
+    },
+    {
+      "column": "aspect_ratio",
+      "count": 1137.0,
+      "mean": 1.23,
+      "std": 1.0,
+      "min": 0.02,
+      "25%": 0.76,
+      "50%": 1.16,
+      "75%": 1.41,
+      "max": 20.29
+    },
+    {
+      "column": "artwork_age_years",
+      "count": 1192.0,
+      "mean": 279.79,
+      "std": 235.89,
+      "min": 36.0,
+      "25%": 111.0,
+      "50%": 228.0,
+      "75%": 402.25,
+      "max": 3321.0
+    }
+  ],
+  "categorical": {
+    "era": {
+      "unique": 6,
+      "top": "1500-1699",
+      "top_count": 200,
+      "top5": {
+        "1500-1699": 200,
+        "1700-1799": 200,
+        "1800-1899": 200,
+        "Before 1500": 199,
+        "1946-present": 199
+      }
+    },
+    "department_title": {
+      "unique": 6,
+      "top": "Painting and Sculpture of Europe",
+      "top_count": 492,
+      "top5": {
+        "Painting and Sculpture of Europe": 492,
+        "Arts of Asia": 296,
+        "Contemporary Art": 162,
+        "Arts of the Americas": 140,
+        "Modern Art": 100
+      }
+    },
+    "color_family": {
+      "unique": 10,
+      "top": "Orange",
+      "top_count": 385,
+      "top5": {
+        "Orange": 385,
+        "Neutral": 238,
+        "Yellow": 149,
+        "Red": 131,
+        "Unknown": 93
+      }
+    },
+    "color_temperature": {
+      "unique": 4,
+      "top": "Warm",
+      "top_count": 756,
+      "top5": {
+        "Warm": 756,
+        "Neutral": 238,
+        "Cool": 105,
+        "Unknown": 93
+      }
+    },
+    "orientation": {
+      "unique": 4,
+      "top": "Portrait",
+      "top_count": 611,
+      "top5": {
+        "Portrait": 611,
+        "Landscape": 472,
+        "Unknown": 55,
+        "Square": 54
+      }
+    },
+    "size_category": {
+      "unique": 5,
+      "top": "Medium (0.25-1 m2)",
+      "top_count": 484,
+      "top5": {
+        "Medium (0.25-1 m2)": 484,
+        "Small (<0.25 m2)": 302,
+        "Large (1-4 m2)": 269,
+        "Monumental (>4 m2)": 82,
+        "Unknown": 55
+      }
+    },
+    "medium_category": {
+      "unique": 7,
+      "top": "Oil",
+      "top_count": 776,
+      "top5": {
+        "Oil": 776,
+        "Ink": 219,
+        "Watercolor": 63,
+        "Tempera": 59,
+        "Other": 38
+      }
+    },
+    "artist_nationality": {
+      "unique": 38,
+      "top": "Unknown",
+      "top_count": 629,
+      "top5": {
+        "Unknown": 629,
+        "French": 157,
+        "American": 110,
+        "Italian": 91,
+        "Dutch": 34
+      }
+    },
+    "place_of_origin": {
+      "unique": 80,
+      "top": "United States",
+      "top_count": 238,
+      "top5": {
+        "United States": 238,
+        "France": 215,
+        "Italy": 126,
+        "Japan": 125,
+        "China": 94
+      }
+    }
+  },
+  "by_era": [
+    {
+      "era": "Before 1500",
+      "paintings": 199,
+      "with_color_data": 188,
+      "top_color": "Orange",
+      "top_color_share": 47.9,
+      "warm_share": 79.3,
+      "median_saturation": 50.0,
+      "median_lightness": 49.0,
+      "median_colorfulness": 37.06,
+      "median_area_m2": 0.373
+    },
+    {
+      "era": "1500-1699",
+      "paintings": 200,
+      "with_color_data": 188,
+      "top_color": "Orange",
+      "top_color_share": 36.7,
+      "warm_share": 73.4,
+      "median_saturation": 35.5,
+      "median_lightness": 49.0,
+      "median_colorfulness": 22.16,
+      "median_area_m2": 0.477
+    },
+    {
+      "era": "1700-1799",
+      "paintings": 200,
+      "with_color_data": 181,
+      "top_color": "Orange",
+      "top_color_share": 35.9,
+      "warm_share": 65.2,
+      "median_saturation": 34.0,
+      "median_lightness": 49.0,
+      "median_colorfulness": 23.2,
+      "median_area_m2": 0.452
+    },
+    {
+      "era": "1800-1899",
+      "paintings": 200,
+      "with_color_data": 187,
+      "top_color": "Orange",
+      "top_color_share": 38.5,
+      "warm_share": 69.5,
+      "median_saturation": 37.0,
+      "median_lightness": 47.0,
+      "median_colorfulness": 22.16,
+      "median_area_m2": 0.394
+    },
+    {
+      "era": "1900-1945",
+      "paintings": 194,
+      "with_color_data": 175,
+      "top_color": "Orange",
+      "top_color_share": 29.1,
+      "warm_share": 63.4,
+      "median_saturation": 39.0,
+      "median_lightness": 48.0,
+      "median_colorfulness": 23.83,
+      "median_area_m2": 0.632
+    },
+    {
+      "era": "1946-present",
+      "paintings": 199,
+      "with_color_data": 180,
+      "top_color": "Neutral",
+      "top_color_share": 25.6,
+      "warm_share": 61.1,
+      "median_saturation": 48.0,
+      "median_lightness": 48.0,
+      "median_colorfulness": 24.09,
+      "median_area_m2": 2.0
+    }
+  ],
+  "correlation_spearman": {
+    "Year": {
+      "Year": 1.0,
+      "Hue": 0.19,
+      "Saturation": -0.02,
+      "Lightness": -0.06,
+      "Colorfulness": -0.06,
+      "log10(Area)": 0.33,
+      "Aspect ratio": -0.2
+    },
+    "Hue": {
+      "Year": 0.19,
+      "Hue": 1.0,
+      "Saturation": 0.06,
+      "Lightness": -0.04,
+      "Colorfulness": 0.11,
+      "log10(Area)": 0.06,
+      "Aspect ratio": -0.03
+    },
+    "Saturation": {
+      "Year": -0.02,
+      "Hue": 0.06,
+      "Saturation": 1.0,
+      "Lightness": -0.05,
+      "Colorfulness": 0.6,
+      "log10(Area)": -0.03,
+      "Aspect ratio": 0.05
+    },
+    "Lightness": {
+      "Year": -0.06,
+      "Hue": -0.04,
+      "Saturation": -0.05,
+      "Lightness": 1.0,
+      "Colorfulness": -0.03,
+      "log10(Area)": 0.07,
+      "Aspect ratio": 0.03
+    },
+    "Colorfulness": {
+      "Year": -0.06,
+      "Hue": 0.11,
+      "Saturation": 0.6,
+      "Lightness": -0.03,
+      "Colorfulness": 1.0,
+      "log10(Area)": -0.04,
+      "Aspect ratio": 0.07
+    },
+    "log10(Area)": {
+      "Year": 0.33,
+      "Hue": 0.06,
+      "Saturation": -0.03,
+      "Lightness": 0.07,
+      "Colorfulness": -0.04,
+      "log10(Area)": 1.0,
+      "Aspect ratio": -0.16
+    },
+    "Aspect ratio": {
+      "Year": -0.2,
+      "Hue": -0.03,
+      "Saturation": 0.05,
+      "Lightness": 0.03,
+      "Colorfulness": 0.07,
+      "log10(Area)": -0.16,
+      "Aspect ratio": 1.0
+    }
+  },
+  "findings": [
+    "The cleaned dataset contains 1192 paintings from 6 departments, created between -1295 and 1990.",
+    "The most common dominant colour family overall is Orange (385 paintings); 93 paintings have no colour data.",
+    "Warm dominant colours make up 79.3% of paintings in 'Before 1500' and 61.1% in '1946-present'.",
+    "Median saturation changes from 50.0 ('Before 1500') to 48.0 ('1946-present'); median lightness from 49.0 to 48.0.",
+    "Median colourfulness: 37.06 in 'Before 1500' vs 24.09 in '1946-present'.",
+    "Median painting area grows from 0.373 m2 ('Before 1500') to 2.0 m2 ('1946-present').",
+    "Spearman correlation year vs saturation = -0.02, year vs lightness = -0.06, year vs log10(area) = 0.33.",
+    "67.1% of the paintings are in the public domain; 25.8% are currently on view in the museum."
+  ],
+  "figures": [
+    "figures/fig1_paintings_per_era.png",
+    "figures/fig2_color_family_by_era.png",
+    "figures/fig3_color_timeline.png",
+    "figures/fig4_saturation_lightness_by_era.png",
+    "figures/fig5_colorfulness_by_department.png",
+    "figures/fig6_size_by_era.png",
+    "figures/fig7_correlation_heatmap.png"
+  ]
+}

@@ -1,0 +1,11 @@
+color_family,paintings,mean_lightness,mean_saturation,median_year
+Orange,385,53.86,46.66,1747.0
+Neutral,238,49.39,4.99,1812.5
+Yellow,149,52.24,53.35,1877.0
+Red,131,43.15,54.63,1773.0
+Unknown,93,,,1802.0
+Brown,84,35.23,42.79,1775.0
+Blue,60,46.88,43.8,1883.0
+Cyan,31,41.9,40.81,1905.0
+Green,18,44.56,36.17,1910.0
+Pink,3,47.33,38.0,1960.0

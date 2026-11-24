@@ -1,0 +1,97 @@
+{
+  "validated_at": "2026-11-24T15:14:39+00:00",
+  "rules": {
+    "R1": "artwork_id must be an integer, not null and greater than 0",
+    "R2": "title is required and must not be blank",
+    "R3": "artwork_type_title must be one of ['Painting']",
+    "R4": "department_title is required",
+    "R5": "is_public_domain must be a boolean (True/False) and not null",
+    "R6": "date_start and date_end must be integer years in [-8000, 2026]",
+    "R7": "color_h must be in [0, 360]; color_s and color_l must be in [0, 100]",
+    "R8": "colorfulness must be >= 0",
+    "R9": "height_cm and width_cm must be > 0 and < 3000",
+    "R10": "updated_at must be a valid ISO-8601 date/time and not in the future",
+    "R11": "date_end must be greater than or equal to date_start",
+    "R12": "color_h, color_s and color_l must be all present or all missing"
+  },
+  "records_received_from_kafka": 1200,
+  "test_records_added": 4,
+  "records_validated": 1204,
+  "valid_records": 1192,
+  "invalid_records_total": 12,
+  "invalid_real_records": 8,
+  "invalid_test_records": 4,
+  "test_records_detected": "4/4",
+  "error_messages_total": 24,
+  "errors_per_rule": {
+    "type/required": 12,
+    "R6": 2,
+    "R7": 2,
+    "R1": 1,
+    "R10": 1,
+    "R11": 1,
+    "R12": 1,
+    "R2": 1,
+    "R3": 1,
+    "R8": 1,
+    "R9": 1
+  },
+  "errors_per_column": {
+    "department_title": 8,
+    "row-level check": 2,
+    "artwork_id": 2,
+    "date_end": 2,
+    "date_start": 2,
+    "title": 1,
+    "artwork_type_title": 1,
+    "is_public_domain": 1,
+    "color_s": 1,
+    "color_h": 1,
+    "colorfulness": 1,
+    "height_cm": 1,
+    "updated_at": 1
+  },
+  "handling_strategy": "invalid records are quarantined in invalid_records.csv and excluded; test records are always excluded",
+  "test_record_results": [
+    {
+      "test_case": "TEST-1 invalid id, blank title, missing department (R1, R2, R4)",
+      "detected": true,
+      "errors": [
+        "title: R2 title must not be blank (value='   ')",
+        "artwork_id: R1 id must be > 0 (value=-101)",
+        "department_title: required value is missing (value=None)"
+      ]
+    },
+    {
+      "test_case": "TEST-2 future year, end before start, impossible colour (R6, R7, R11, R12)",
+      "detected": true,
+      "errors": [
+        "row: R11 date_end is earlier than date_start (value='row values')",
+        "row: R12 color h/s/l must be all present or all missing (value='row values')",
+        "color_s: R7 saturation must be 0-100 (value=150.0)",
+        "date_start: R6 year out of range (value=2150)",
+        "color_h: R7 hue must be 0-360 (value=420.0)"
+      ]
+    },
+    {
+      "test_case": "TEST-3 wrong category, non-boolean flag, bad timestamp, negative size (R3, R5, R9, R10)",
+      "detected": true,
+      "errors": [
+        "artwork_type_title: R3 artwork type not allowed (value='Sculpture')",
+        "is_public_domain: wrong data type, cannot convert to 'boolean' (value='maybe')",
+        "height_cm: R9 height must be in (0, 3000) cm (value=-5.0)",
+        "updated_at: R10 updated_at is not a valid date/time (value='not-a-date')"
+      ]
+    },
+    {
+      "test_case": "TEST-4 wrong data types: text instead of numbers (R1, R6, R8)",
+      "detected": true,
+      "errors": [
+        "date_end: wrong data type, cannot convert to 'Int64' (value='nineteenth century')",
+        "date_start: wrong data type, cannot convert to 'Int64' (value='nineteenth century')",
+        "colorfulness: R8 colorfulness must be >= 0 (value=-3.5)",
+        "artwork_id: wrong data type, cannot convert to 'Int64' (value='ABC')"
+      ]
+    }
+  ]
+}

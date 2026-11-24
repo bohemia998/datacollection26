@@ -1,0 +1,25 @@
+{
+  "first_load": {
+    "executed_at": "2026-11-24T15:14:39+00:00",
+    "database": "output.db",
+    "records_processed": 1192,
+    "inserted": 0,
+    "updated": 0,
+    "unchanged": 1192,
+    "rows_in_table": 1192,
+    "table_checksum": "9eccca900ce98313bf5560951e59bca2eb03604936c2947f210bb0b2467dd741"
+  },
+  "second_load": {
+    "executed_at": "2026-11-24T15:14:39+00:00",
+    "database": "output.db",
+    "records_processed": 1192,
+    "inserted": 0,
+    "updated": 0,
+    "unchanged": 1192,
+    "rows_in_table": 1192,
+    "table_checksum": "9eccca900ce98313bf5560951e59bca2eb03604936c2947f210bb0b2467dd741"
+  },
+  "row_count_unchanged": true,
+  "checksum_unchanged": true,
+  "passed": true
+}

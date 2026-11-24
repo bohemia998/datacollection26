@@ -1,0 +1,17 @@
+{
+  "run_id": "96a4582a86f4",
+  "topic": "aic-artworks",
+  "bootstrap_servers": "localhost:9092",
+  "records_read": 1200,
+  "messages_attempted": 1200,
+  "messages_published": 1200,
+  "messages_failed": 0,
+  "messages_per_partition": {
+    "0": 389,
+    "1": 406,
+    "2": 405
+  },
+  "errors": [],
+  "duration_sec": 0.55,
+  "finished_at": "2026-11-24T15:14:38+00:00"
+}

@@ -1,0 +1,12 @@
+{
+  "topic": "aic-artworks",
+  "group_id": "aic-artworks-consumer",
+  "run_id_filter": "96a4582a86f4",
+  "messages_received": 1200,
+  "messages_consumed": 1200,
+  "messages_failed": 0,
+  "messages_skipped_other_runs": 0,
+  "stop_reason": "expected number of messages reached (1200)",
+  "duration_sec": 0.12,
+  "finished_at": "2026-11-24T15:14:38+00:00"
+}

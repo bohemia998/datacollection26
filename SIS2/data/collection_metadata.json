@@ -1,0 +1,107 @@
+{
+  "source": "Art Institute of Chicago Public API",
+  "documentation": "https://api.artic.edu/docs",
+  "endpoint": "https://api.artic.edu/api/v1/artworks/search",
+  "method": "GET",
+  "request_parameters": {
+    "params.query": "bool.must = [term artwork_type_id=1, range date_start per era]",
+    "params.sort": [
+      {
+        "id": "asc"
+      }
+    ],
+    "params.fields": [
+      "id",
+      "title",
+      "main_reference_number",
+      "artist_display",
+      "artist_title",
+      "date_start",
+      "date_end",
+      "date_display",
+      "place_of_origin",
+      "medium_display",
+      "dimensions",
+      "dimensions_detail",
+      "artwork_type_title",
+      "department_title",
+      "department_id",
+      "style_title",
+      "classification_title",
+      "is_public_domain",
+      "is_on_view",
+      "has_not_been_viewed_much",
+      "colorfulness",
+      "color",
+      "fiscal_year",
+      "credit_line",
+      "image_id",
+      "source_updated_at",
+      "updated_at"
+    ],
+    "params.limit": 100,
+    "params.page": "1..N per era",
+    "header AIC-User-Agent": "KBTU-SIS2-data-pipeline (student project)"
+  },
+  "records_per_era_requested": 200,
+  "started_at": "2026-11-24T15:14:19+00:00",
+  "finished_at": "2026-11-24T15:14:37+00:00",
+  "eras": [
+    {
+      "era": "Before 1500",
+      "date_start_gte": null,
+      "date_start_lt": 1500,
+      "total_available": 228,
+      "pages_requested": 2,
+      "records_collected": 200,
+      "failed_pages": []
+    },
+    {
+      "era": "1500-1699",
+      "date_start_gte": 1500,
+      "date_start_lt": 1700,
+      "total_available": 552,
+      "pages_requested": 2,
+      "records_collected": 200,
+      "failed_pages": []
+    },
+    {
+      "era": "1700-1799",
+      "date_start_gte": 1700,
+      "date_start_lt": 1800,
+      "total_available": 370,
+      "pages_requested": 2,
+      "records_collected": 200,
+      "failed_pages": []
+    },
+    {
+      "era": "1800-1899",
+      "date_start_gte": 1800,
+      "date_start_lt": 1900,
+      "total_available": 920,
+      "pages_requested": 2,
+      "records_collected": 200,
+      "failed_pages": []
+    },
+    {
+      "era": "1900-1945",
+      "date_start_gte": 1900,
+      "date_start_lt": 1946,
+      "total_available": 715,
+      "pages_requested": 2,
+      "records_collected": 200,
+      "failed_pages": []
+    },
+    {
+      "era": "1946-present",
+      "date_start_gte": 1946,
+      "date_start_lt": null,
+      "total_available": 976,
+      "pages_requested": 2,
+      "records_collected": 200,
+      "failed_pages": []
+    }
+  ],
+  "total_records": 1200,
+  "failed_pages_total": 0
+}

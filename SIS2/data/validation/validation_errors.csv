@@ -1,0 +1,25 @@
+schema_context,column,check,check_number,failure_case,index,message
+DataFrameSchema,,R11 date_end is earlier than date_start,0,row values,1201,row: R11 date_end is earlier than date_start (value='row values')
+DataFrameSchema,,R12 color h/s/l must be all present or all missing,1,row values,1201,row: R12 color h/s/l must be all present or all missing (value='row values')
+Column,title,R2 title must not be blank,0,   ,1200,title: R2 title must not be blank (value='   ')
+Column,department_title,not_nullable,,,722,department_title: required value is missing (value=None)
+Column,department_title,not_nullable,,,685,department_title: required value is missing (value=None)
+Column,department_title,not_nullable,,,269,department_title: required value is missing (value=None)
+Column,department_title,not_nullable,,,268,department_title: required value is missing (value=None)
+Column,artwork_type_title,R3 artwork type not allowed,0,Sculpture,1202,artwork_type_title: R3 artwork type not allowed (value='Sculpture')
+Column,is_public_domain,coerce_dtype('boolean'),,maybe,1202,"is_public_domain: wrong data type, cannot convert to 'boolean' (value='maybe')"
+Column,artwork_id,R1 id must be > 0,0,-101,1200,artwork_id: R1 id must be > 0 (value=-101)
+Column,date_end,coerce_dtype('Int64'),,nineteenth century,1203,"date_end: wrong data type, cannot convert to 'Int64' (value='nineteenth century')"
+Column,date_start,coerce_dtype('Int64'),,nineteenth century,1203,"date_start: wrong data type, cannot convert to 'Int64' (value='nineteenth century')"
+Column,department_title,not_nullable,,,1119,department_title: required value is missing (value=None)
+Column,department_title,not_nullable,,,1092,department_title: required value is missing (value=None)
+Column,color_s,R7 saturation must be 0-100,0,150.0,1201,color_s: R7 saturation must be 0-100 (value=150.0)
+Column,department_title,not_nullable,,,1188,department_title: required value is missing (value=None)
+Column,department_title,not_nullable,,,1200,department_title: required value is missing (value=None)
+Column,date_start,R6 year out of range,0,2150,1201,date_start: R6 year out of range (value=2150)
+Column,date_end,R6 year out of range,0,14400,3,date_end: R6 year out of range (value=14400)
+Column,color_h,R7 hue must be 0-360,0,420.0,1201,color_h: R7 hue must be 0-360 (value=420.0)
+Column,colorfulness,R8 colorfulness must be >= 0,0,-3.5,1203,colorfulness: R8 colorfulness must be >= 0 (value=-3.5)
+Column,height_cm,"R9 height must be in (0, 3000) cm",0,-5.0,1202,"height_cm: R9 height must be in (0, 3000) cm (value=-5.0)"
+Column,updated_at,R10 updated_at is not a valid date/time,0,not-a-date,1202,updated_at: R10 updated_at is not a valid date/time (value='not-a-date')
+Column,artwork_id,coerce_dtype('Int64'),,ABC,1203,"artwork_id: wrong data type, cannot convert to 'Int64' (value='ABC')"

@@ -1,0 +1,17 @@
+column,missing,missing_pct
+artist_age_at_creation,668,56.04
+artist_death_year,654,54.87
+artist_birth_year,629,52.77
+fiscal_year,446,37.42
+color_h,93,7.8
+color_s,93,7.8
+color_l,93,7.8
+hex_color,93,7.8
+image_id,79,6.63
+height_cm,55,4.61
+size_source,55,4.61
+area_cm2,55,4.61
+log10_area,55,4.61
+aspect_ratio,55,4.61
+width_cm,53,4.45
+date_display,1,0.08

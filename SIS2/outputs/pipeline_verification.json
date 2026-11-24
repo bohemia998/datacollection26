@@ -1,0 +1,74 @@
+{
+  "verified_at": "2026-11-24T15:14:40+00:00",
+  "counts": {
+    "collected_from_api": 1200,
+    "published_to_kafka": 1200,
+    "consumed_from_kafka": 1200,
+    "test_records_added": 4,
+    "validated_total": 1204,
+    "valid_records": 1192,
+    "invalid_records_total": 12,
+    "invalid_real_records": 8,
+    "invalid_test_records": 4,
+    "records_after_cleaning": 1192,
+    "records_stored_in_sqlite": 1192
+  },
+  "checks": [
+    {
+      "check": "At least 200 records collected",
+      "passed": true
+    },
+    {
+      "check": "Every collected record was published to Kafka",
+      "passed": true
+    },
+    {
+      "check": "Every published message was consumed",
+      "passed": true
+    },
+    {
+      "check": "At least 200 messages published and consumed",
+      "passed": true
+    },
+    {
+      "check": "Validated = consumed + test records",
+      "passed": true
+    },
+    {
+      "check": "Valid + invalid = validated",
+      "passed": true
+    },
+    {
+      "check": "All test records detected as invalid",
+      "passed": true
+    },
+    {
+      "check": "No test record reached the cleaned dataset",
+      "passed": true
+    },
+    {
+      "check": "Stored records = cleaned records",
+      "passed": true
+    },
+    {
+      "check": "Database contains exactly the cleaned artwork ids",
+      "passed": true
+    },
+    {
+      "check": "No duplicate artwork_id in the database",
+      "passed": true
+    },
+    {
+      "check": "Repeated loading creates no duplicates and changes nothing",
+      "passed": true
+    }
+  ],
+  "all_checks_passed": true,
+  "explanations": [
+    "API -> Kafka: 1200 collected vs 1200 published (0 failed deliveries).",
+    "Kafka producer -> consumer: 1200 published vs 1200 consumed (0 messages could not be deserialised; stop reason: expected number of messages reached (1200)).",
+    "Validation: 4 deliberately invalid test records were added, so 1204 records were validated. 8 real records failed at least one rule and were quarantined; all 4 test records were rejected.",
+    "Cleaning: 1192 valid -> 1192 clean records (0 exact duplicates, 0 repeated ids and 0 rows without a start year removed).",
+    "SQLite: 1192 rows stored = 1192 cleaned records (PRIMARY KEY on artwork_id + UPSERT)."
+  ]
+}

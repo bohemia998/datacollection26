@@ -1,0 +1,276 @@
+[
+  {
+    "name": "1. Total number of stored paintings",
+    "query": "SELECT COUNT(*) AS total_artworks FROM artworks",
+    "rows": [
+      {
+        "total_artworks": 1192
+      }
+    ]
+  },
+  {
+    "name": "2. Duplicate check (must return no rows)",
+    "query": "SELECT artwork_id, COUNT(*) AS copies\nFROM artworks\nGROUP BY artwork_id\nHAVING COUNT(*) > 1",
+    "rows": []
+  },
+  {
+    "name": "3. Required columns must not be NULL (all counts must be 0)",
+    "query": "SELECT\n    SUM(title IS NULL)            AS null_title,\n    SUM(artist_title IS NULL)     AS null_artist,\n    SUM(date_start IS NULL)       AS null_date_start,\n    SUM(era IS NULL)              AS null_era,\n    SUM(department_pk IS NULL)    AS null_department,\n    SUM(updated_at IS NULL)       AS null_updated_at\nFROM artworks",
+    "rows": [
+      {
+        "null_title": 0,
+        "null_artist": 0,
+        "null_date_start": 0,
+        "null_era": 0,
+        "null_department": 0,
+        "null_updated_at": 0
+      }
+    ]
+  },
+  {
+    "name": "4. Value ranges in the database",
+    "query": "SELECT\n    MIN(date_start) AS min_year, MAX(date_start) AS max_year,\n    ROUND(MIN(color_h), 1) AS min_hue, ROUND(MAX(color_h), 1) AS max_hue,\n    ROUND(MIN(colorfulness), 2) AS min_colorfulness, ROUND(MAX(colorfulness), 2) AS max_colorfulness,\n    ROUND(MIN(height_cm), 1) AS min_height_cm, ROUND(MAX(height_cm), 1) AS max_height_cm\nFROM artworks",
+    "rows": [
+      {
+        "min_year": -1295,
+        "max_year": 1990,
+        "min_hue": 0.0,
+        "max_hue": 359.0,
+        "min_colorfulness": 0.0,
+        "max_colorfulness": 124.8,
+        "min_height_cm": 6.0,
+        "max_height_cm": 448.0
+      }
+    ]
+  },
+  {
+    "name": "5. Paintings per era",
+    "query": "SELECT era, COUNT(*) AS paintings,\n       ROUND(AVG(colorfulness), 2) AS avg_colorfulness,\n       ROUND(AVG(color_l), 1) AS avg_lightness\nFROM artworks\nGROUP BY era\nORDER BY MIN(date_start)",
+    "rows": [
+      {
+        "era": "Before 1500",
+        "paintings": 199,
+        "avg_colorfulness": 32.2,
+        "avg_lightness": 50.4
+      },
+      {
+        "era": "1500-1699",
+        "paintings": 200,
+        "avg_colorfulness": 22.43,
+        "avg_lightness": 49.7
+      },
+      {
+        "era": "1700-1799",
+        "paintings": 200,
+        "avg_colorfulness": 22.59,
+        "avg_lightness": 50.7
+      },
+      {
+        "era": "1800-1899",
+        "paintings": 200,
+        "avg_colorfulness": 21.26,
+        "avg_lightness": 47.7
+      },
+      {
+        "era": "1900-1945",
+        "paintings": 194,
+        "avg_colorfulness": 26.43,
+        "avg_lightness": 47.7
+      },
+      {
+        "era": "1946-present",
+        "paintings": 199,
+        "avg_colorfulness": 26.41,
+        "avg_lightness": 48.2
+      }
+    ]
+  },
+  {
+    "name": "6. Top 10 departments (JOIN with lookup table)",
+    "query": "SELECT d.department_title, COUNT(*) AS paintings,\n       ROUND(AVG(a.colorfulness), 2) AS avg_colorfulness\nFROM artworks AS a\nJOIN departments AS d ON d.department_pk = a.department_pk\nGROUP BY d.department_title\nORDER BY paintings DESC\nLIMIT 10",
+    "rows": [
+      {
+        "department_title": "Painting and Sculpture of Europe",
+        "paintings": 492,
+        "avg_colorfulness": 25.89
+      },
+      {
+        "department_title": "Arts of Asia",
+        "paintings": 296,
+        "avg_colorfulness": 21.97
+      },
+      {
+        "department_title": "Contemporary Art",
+        "paintings": 162,
+        "avg_colorfulness": 28.86
+      },
+      {
+        "department_title": "Arts of the Americas",
+        "paintings": 140,
+        "avg_colorfulness": 24.49
+      },
+      {
+        "department_title": "Modern Art",
+        "paintings": 100,
+        "avg_colorfulness": 26.83
+      },
+      {
+        "department_title": "Arts of Africa",
+        "paintings": 2,
+        "avg_colorfulness": 8.22
+      }
+    ]
+  },
+  {
+    "name": "7. Most common colour family in every era",
+    "query": "SELECT era, color_family, n\nFROM (\n    SELECT era, color_family, COUNT(*) AS n,\n           ROW_NUMBER() OVER (PARTITION BY era ORDER BY COUNT(*) DESC) AS rnk,\n           MIN(date_start) AS first_year\n    FROM artworks\n    WHERE color_family <> 'Unknown'\n    GROUP BY era, color_family\n)\nWHERE rnk = 1\nORDER BY first_year",
+    "rows": [
+      {
+        "era": "Before 1500",
+        "color_family": "Orange",
+        "n": 90
+      },
+      {
+        "era": "1500-1699",
+        "color_family": "Orange",
+        "n": 69
+      },
+      {
+        "era": "1700-1799",
+        "color_family": "Orange",
+        "n": 65
+      },
+      {
+        "era": "1800-1899",
+        "color_family": "Orange",
+        "n": 72
+      },
+      {
+        "era": "1900-1945",
+        "color_family": "Orange",
+        "n": 51
+      },
+      {
+        "era": "1946-present",
+        "color_family": "Neutral",
+        "n": 46
+      }
+    ]
+  },
+  {
+    "name": "8. Five most colourful paintings",
+    "query": "SELECT artwork_id, title, artist_title, date_start, ROUND(colorfulness, 2) AS colorfulness,\n       color_family, hex_color\nFROM artworks\nORDER BY colorfulness DESC\nLIMIT 5",
+    "rows": [
+      {
+        "artwork_id": 24687,
+        "title": "Yellow Hickory Leaves with Daisy",
+        "artist_title": "Georgia O'Keeffe",
+        "date_start": 1928,
+        "colorfulness": 124.8,
+        "color_family": "Yellow",
+        "hex_color": "#e5ba10"
+      },
+      {
+        "artwork_id": 60182,
+        "title": "Krishna and Radha",
+        "artist_title": "India Jammu and Kashmir, Basohli",
+        "date_start": 1740,
+        "colorfulness": 102.91,
+        "color_family": "Yellow",
+        "hex_color": "#dfb220"
+      },
+      {
+        "artwork_id": 15156,
+        "title": "The Golden Wall",
+        "artist_title": "Hans Hofmann",
+        "date_start": 1961,
+        "colorfulness": 96.09,
+        "color_family": "Orange",
+        "hex_color": "#cd5b0e"
+      },
+      {
+        "artwork_id": 15154,
+        "title": "Primeval",
+        "artist_title": "Adolph Gottlieb",
+        "date_start": 1962,
+        "colorfulness": 95.41,
+        "color_family": "Red",
+        "hex_color": "#9a0910"
+      },
+      {
+        "artwork_id": 60281,
+        "title": "Homage to the Square: Promise",
+        "artist_title": "Josef Albers",
+        "date_start": 1967,
+        "colorfulness": 92.6,
+        "color_family": "Yellow",
+        "hex_color": "#fde42b"
+      }
+    ]
+  },
+  {
+    "name": "9. Orphan check: every painting has an existing department (must return no rows)",
+    "query": "SELECT a.artwork_id\nFROM artworks AS a\nLEFT JOIN departments AS d ON d.department_pk = a.department_pk\nWHERE d.department_pk IS NULL",
+    "rows": []
+  },
+  {
+    "name": "10. History of loading runs (idempotency evidence)",
+    "query": "SELECT load_run_id, executed_at, records_processed, inserted, updated, unchanged, rows_in_table\nFROM load_runs\nORDER BY load_run_id DESC\nLIMIT 6",
+    "rows": [
+      {
+        "load_run_id": 6,
+        "executed_at": "2026-11-24T15:14:39+00:00",
+        "records_processed": 1192,
+        "inserted": 0,
+        "updated": 0,
+        "unchanged": 1192,
+        "rows_in_table": 1192
+      },
+      {
+        "load_run_id": 5,
+        "executed_at": "2026-11-24T15:14:39+00:00",
+        "records_processed": 1192,
+        "inserted": 0,
+        "updated": 0,
+        "unchanged": 1192,
+        "rows_in_table": 1192
+      },
+      {
+        "load_run_id": 4,
+        "executed_at": "2026-11-24T15:04:07+00:00",
+        "records_processed": 1192,
+        "inserted": 0,
+        "updated": 0,
+        "unchanged": 1192,
+        "rows_in_table": 1192
+      },
+      {
+        "load_run_id": 3,
+        "executed_at": "2026-11-24T15:04:07+00:00",
+        "records_processed": 1192,
+        "inserted": 0,
+        "updated": 0,
+        "unchanged": 1192,
+        "rows_in_table": 1192
+      },
+      {
+        "load_run_id": 2,
+        "executed_at": "2026-11-24T14:44:45+00:00",
+        "records_processed": 1192,
+        "inserted": 0,
+        "updated": 0,
+        "unchanged": 1192,
+        "rows_in_table": 1192
+      },
+      {
+        "load_run_id": 1,
+        "executed_at": "2026-11-24T14:44:45+00:00",
+        "records_processed": 1192,
+        "inserted": 1192,
+        "updated": 0,
+        "unchanged": 0,
+        "rows_in_table": 1192
+      }
+    ]
+  }
+]
