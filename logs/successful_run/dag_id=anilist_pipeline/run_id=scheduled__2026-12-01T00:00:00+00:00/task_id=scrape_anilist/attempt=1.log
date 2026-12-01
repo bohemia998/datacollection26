@@ -1,0 +1,32 @@
+{"timestamp":"2026-12-01T18:27:20.621555Z","level":"info","event":"DAG bundles loaded: dags-folder","logger":"airflow.dag_processing.bundles.manager.DagBundlesManager","filename":"manager.py","lineno":179}
+{"timestamp":"2026-12-01T18:27:20.622657Z","level":"info","event":"Filling up the DagBag from /opt/airflow/dags/airflow_dag.py","logger":"airflow.models.dagbag.BundleDagBag","filename":"dagbag.py","lineno":593}
+{"timestamp":"2026-12-01T18:27:20.641420Z","level":"info","event":"Stats instance was created in PID 17 but accessed in PID 76. Re-initializing.","logger":"airflow.stats","filename":"stats.py","lineno":57}
+{"timestamp":"2026-12-01T18:27:20.763570Z","level":"info","event":"START scrape, output file: /opt/airflow/project/data/raw/anime_raw_20261201_182720.json","logger":"anilist_pipeline","filename":"airflow_dag.py","lineno":38}
+{"timestamp":"2026-12-01T18:27:22.031160Z","level":"info","event":"Opening search page https://anilist.co/search/anime/popular","logger":"src.scraper","filename":"scraper.py","lineno":91}
+{"timestamp":"2026-12-01T18:27:23.379514Z","level":"info","event":"Scroll 1: 0 unique anime links","logger":"src.scraper","filename":"scraper.py","lineno":100}
+{"timestamp":"2026-12-01T18:27:23.983884Z","level":"info","event":"Scroll 2: 20 unique anime links","logger":"src.scraper","filename":"scraper.py","lineno":100}
+{"timestamp":"2026-12-01T18:27:24.617865Z","level":"info","event":"Scroll 3: 40 unique anime links","logger":"src.scraper","filename":"scraper.py","lineno":100}
+{"timestamp":"2026-12-01T18:27:25.308231Z","level":"info","event":"Scroll 4: 60 unique anime links","logger":"src.scraper","filename":"scraper.py","lineno":100}
+{"timestamp":"2026-12-01T18:27:26.024284Z","level":"info","event":"Scroll 5: 80 unique anime links","logger":"src.scraper","filename":"scraper.py","lineno":100}
+{"timestamp":"2026-12-01T18:27:26.682785Z","level":"info","event":"Scroll 6: 100 unique anime links","logger":"src.scraper","filename":"scraper.py","lineno":100}
+{"timestamp":"2026-12-01T18:27:27.340941Z","level":"info","event":"Scroll 7: 120 unique anime links","logger":"src.scraper","filename":"scraper.py","lineno":100}
+{"timestamp":"2026-12-01T18:27:28.061414Z","level":"info","event":"Scroll 8: 140 unique anime links","logger":"src.scraper","filename":"scraper.py","lineno":100}
+{"timestamp":"2026-12-01T18:27:28.765259Z","level":"info","event":"Scroll 9: 160 unique anime links","logger":"src.scraper","filename":"scraper.py","lineno":100}
+{"timestamp":"2026-12-01T18:27:29.450575Z","level":"info","event":"Scroll 10: 180 unique anime links","logger":"src.scraper","filename":"scraper.py","lineno":100}
+{"timestamp":"2026-12-01T18:27:30.200446Z","level":"info","event":"Scroll 11: 200 unique anime links","logger":"src.scraper","filename":"scraper.py","lineno":100}
+{"timestamp":"2026-12-01T18:27:30.985980Z","level":"info","event":"Scroll 12: 220 unique anime links","logger":"src.scraper","filename":"scraper.py","lineno":100}
+{"timestamp":"2026-12-01T18:27:31.791152Z","level":"info","event":"Scroll 13: 240 unique anime links","logger":"src.scraper","filename":"scraper.py","lineno":100}
+{"timestamp":"2026-12-01T18:27:31.791783Z","level":"info","event":"Collected 240 links, now opening detail pages","logger":"src.scraper","filename":"scraper.py","lineno":162}
+{"timestamp":"2026-12-01T18:29:23.621153Z","level":"info","event":"Detail pages: 25/240 done, 0 failed","logger":"src.scraper","filename":"scraper.py","lineno":172}
+{"timestamp":"2026-12-01T18:31:22.087068Z","level":"info","event":"Detail pages: 50/240 done, 0 failed","logger":"src.scraper","filename":"scraper.py","lineno":172}
+{"timestamp":"2026-12-01T18:33:20.331420Z","level":"info","event":"Detail pages: 75/240 done, 0 failed","logger":"src.scraper","filename":"scraper.py","lineno":172}
+{"timestamp":"2026-12-01T18:35:17.579224Z","level":"info","event":"Detail pages: 100/240 done, 0 failed","logger":"src.scraper","filename":"scraper.py","lineno":172}
+{"timestamp":"2026-12-01T18:37:14.421373Z","level":"info","event":"Detail pages: 125/240 done, 0 failed","logger":"src.scraper","filename":"scraper.py","lineno":172}
+{"timestamp":"2026-12-01T18:39:11.038944Z","level":"info","event":"Detail pages: 150/240 done, 0 failed","logger":"src.scraper","filename":"scraper.py","lineno":172}
+{"timestamp":"2026-12-01T18:41:11.936396Z","level":"info","event":"Detail pages: 175/240 done, 0 failed","logger":"src.scraper","filename":"scraper.py","lineno":172}
+{"timestamp":"2026-12-01T18:43:11.346596Z","level":"info","event":"Detail pages: 200/240 done, 0 failed","logger":"src.scraper","filename":"scraper.py","lineno":172}
+{"timestamp":"2026-12-01T18:45:07.839530Z","level":"info","event":"Detail pages: 225/240 done, 0 failed","logger":"src.scraper","filename":"scraper.py","lineno":172}
+{"timestamp":"2026-12-01T18:46:22.652916Z","level":"info","event":"Detail pages: 240/240 done, 0 failed","logger":"src.scraper","filename":"scraper.py","lineno":172}
+{"timestamp":"2026-12-01T18:46:26.334622Z","level":"info","event":"Scraping finished: 240 records saved to /opt/airflow/project/data/raw/anime_raw_20261201_182720.json in 1146 s (0 failed)","logger":"src.scraper","filename":"scraper.py","lineno":179}
+{"timestamp":"2026-12-01T18:46:26.346256Z","level":"info","event":"Done. Returned value was: /opt/airflow/project/data/raw/anime_raw_20261201_182720.json","logger":"airflow.task.operators.airflow.providers.standard.operators.python.PythonOperator","filename":"python.py","lineno":230}
+{"timestamp":"2026-12-01T18:46:26.371429Z","level":"info","event":"Pushing xcom","ti":"RuntimeTaskInstance(id=UUID('01a232dc-7852-71b9-b4bb-0889f4fa455b'), task_id='scrape_anilist', dag_id='anilist_pipeline', run_id='scheduled__2026-12-01T00:00:00+00:00', try_number=1, dag_version_id=UUID('01a232dc-74c9-72a8-afbc-80f1f70a41ad'), map_index=-1, hostname='bcc8d567e484', context_carrier={}, task=<Task(PythonOperator): scrape_anilist>, bundle_instance=LocalDagBundle(name=dags-folder), max_tries=2, start_date=datetime.datetime(2026, 12, 1, 18, 27, 19, 439375, tzinfo=datetime.timezone.utc), end_date=None, state=<TaskInstanceState.RUNNING: 'running'>, is_mapped=False, rendered_map_index=None)","logger":"task","filename":"task_runner.py","lineno":1573}

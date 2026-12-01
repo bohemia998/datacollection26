@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+data/debug/
+airflow_home/
+# keep logs/ out of git except the exported proof of the successful run
+logs/*
+!logs/successful_run/

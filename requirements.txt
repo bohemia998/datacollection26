@@ -1,0 +1,8 @@
+# Pipeline code (scraper, cleaner, loader)
+playwright>=1.45
+pandas>=2.0
+matplotlib>=3.8
+
+# Airflow is installed separately with its official constraints file,
+# see the README section "How to run Airflow". Tested with apache-airflow 3.1.8;
+# the DAG also works on Airflow 2.x.
