@@ -41,6 +41,7 @@ FIELD_MAP = {
     "End Date": "end_date",
     "Season": "season",
     "Average Score": "average_score",
+    "Weighted Score": "average_score",
     "Mean Score": "mean_score",
     "Popularity": "popularity",
     "Favorites": "favorites",
