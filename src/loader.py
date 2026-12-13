@@ -5,7 +5,7 @@
 * Upserts every anime: new ids are inserted, existing ids are updated with
   fresh numbers (popularity and scores change every day). So the daily DAG
   never creates duplicates.
-* Rebuilds the genre links for each anime.
+* Rebuilds the genre, tag and producer links and the synonyms for each anime.
 * Saves a daily snapshot of popularity and scores in anime_history
   (one row per title per day), so we can see how the numbers change.
 * Writes one row to pipeline_runs as a record of the load.
@@ -26,10 +26,20 @@ log = logging.getLogger(__name__)
 
 ANIME_COLUMNS = [
     "anilist_id", "title", "title_romaji", "title_native", "format", "episodes",
-    "duration_min", "status", "start_date", "end_date", "season", "season_year",
-    "average_score", "mean_score", "popularity", "favorites", "main_studio",
-    "studios", "source", "genres", "tags", "description", "url", "scraped_at",
-    "loaded_at",
+    "duration_min", "total_minutes", "status", "is_finished", "start_date", "end_date",
+    "season", "season_year", "average_score", "mean_score", "popularity", "favorites",
+    "main_studio", "studios", "source", "genres", "tags", "description", "url",
+    "scraped_at", "loaded_at",
+]
+
+# Columns that older databases do not have yet: init_db adds them with ALTER TABLE.
+ADDED_COLUMNS = {"total_minutes": "INTEGER", "is_finished": "INTEGER"}
+
+# Many-to-many lists stored as "a; b; c" in the CSV: (csv column, lookup table, link table, id column)
+LINKED_LISTS = [
+    ("genres", "genres", "anime_genres", "genre_id"),
+    ("tags", "tags", "anime_tags", "tag_id"),
+    ("producers", "producers", "anime_producers", "producer_id"),
 ]
 
 UPSERT_SQL = f"""
@@ -50,7 +60,32 @@ def connect(db_path=config.DB_PATH):
 
 def init_db(conn, schema_path=config.SCHEMA_PATH):
     conn.executescript(Path(schema_path).read_text(encoding="utf-8"))
+    # Databases created by an older version of the schema miss some columns.
+    have = {row[1] for row in conn.execute("PRAGMA table_info(anime)")}
+    for column, sql_type in ADDED_COLUMNS.items():
+        if column not in have:
+            conn.execute(f"ALTER TABLE anime ADD COLUMN {column} {sql_type}")
+            log.info("Added column anime.%s to an existing database", column)
     log.info("Schema applied from %s", schema_path)
+
+
+def split_names(value):
+    """'Action; Drama' becomes ['Action', 'Drama']. Empty or NaN gives []."""
+    if value is None or pd.isna(value):
+        return []
+    return [x.strip() for x in str(value).split(";") if x.strip()]
+
+
+def link_names(conn, anilist_id, names, lookup, link, id_col):
+    """Rebuild the many-to-many links of one anime (genres, tags or producers)."""
+    conn.execute(f"DELETE FROM {link} WHERE anilist_id = ?", (anilist_id,))
+    for name in names:
+        conn.execute(f"INSERT OR IGNORE INTO {lookup}(name) VALUES (?)", (name,))
+        conn.execute(
+            f"INSERT OR IGNORE INTO {link}(anilist_id, {id_col}) "
+            f"SELECT ?, {id_col} FROM {lookup} WHERE name = ?",
+            (anilist_id, name),
+        )
 
 
 def _python_value(value):
@@ -65,6 +100,9 @@ def load(csv_path, db_path=config.DB_PATH, airflow_run_id=None):
     log.info("Read %d clean rows from %s", len(df), csv_path)
     loaded_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
     df["loaded_at"] = loaded_at
+    for column in ANIME_COLUMNS + ["producers", "synonyms"]:  # CSV from an older run may lack some
+        if column not in df:
+            df[column] = None
 
     conn = connect(db_path)
     try:
@@ -79,19 +117,17 @@ def load(csv_path, db_path=config.DB_PATH, airflow_run_id=None):
             inserted = sum(1 for r in rows if r[0] not in existing)
             updated = len(rows) - inserted
 
-            # genre many-to-many
-            for anilist_id, genres in df[["anilist_id", "genres"]].itertuples(index=False):
-                anilist_id = int(anilist_id)
-                conn.execute("DELETE FROM anime_genres WHERE anilist_id = ?", (anilist_id,))
-                if pd.isna(genres):
-                    continue
-                for name in [g.strip() for g in str(genres).split(";") if g.strip()]:
-                    conn.execute("INSERT OR IGNORE INTO genres(name) VALUES (?)", (name,))
-                    conn.execute(
-                        "INSERT OR IGNORE INTO anime_genres(anilist_id, genre_id) "
-                        "SELECT ?, genre_id FROM genres WHERE name = ?",
-                        (anilist_id, name),
-                    )
+            # many-to-many lists (genres, tags, producers) and synonyms
+            for rec in df.itertuples(index=False):
+                anilist_id = int(rec.anilist_id)
+                for csv_col, lookup, link, id_col in LINKED_LISTS:
+                    link_names(conn, anilist_id, split_names(getattr(rec, csv_col)),
+                               lookup, link, id_col)
+                conn.execute("DELETE FROM anime_synonyms WHERE anilist_id = ?", (anilist_id,))
+                conn.executemany(
+                    "INSERT OR IGNORE INTO anime_synonyms(anilist_id, synonym) VALUES (?, ?)",
+                    [(anilist_id, name) for name in split_names(rec.synonyms)],
+                )
 
             # daily snapshot: re-running on the same day replaces that day's row
             snapshot_date = loaded_at[:10]
@@ -139,6 +175,9 @@ def validate(db_path=config.DB_PATH, min_rows=config.MIN_CLEAN_RECORDS):
         genres = conn.execute(
             "SELECT g.name, COUNT(*) FROM anime_genres ag JOIN genres g USING(genre_id) "
             "GROUP BY g.name ORDER BY 2 DESC LIMIT 5").fetchall()
+        tags = conn.execute(
+            "SELECT t.name, COUNT(*) FROM anime_tags at JOIN tags t USING(tag_id) "
+            "GROUP BY t.name ORDER BY 2 DESC LIMIT 5").fetchall()
         last_run = conn.execute(
             "SELECT * FROM pipeline_runs ORDER BY run_id DESC LIMIT 1").fetchone()
         snapshots = conn.execute(
@@ -162,6 +201,7 @@ def validate(db_path=config.DB_PATH, min_rows=config.MIN_CLEAN_RECORDS):
     log.info("VALIDATION | rows per format: %s", by_format)
     log.info("VALIDATION | top-5 by popularity: %s", top)
     log.info("VALIDATION | top-5 genres: %s", genres)
+    log.info("VALIDATION | top-5 tags: %s", tags)
     log.info("VALIDATION | last pipeline_runs row: %s", last_run)
     log.info("VALIDATION | history snapshots (date, titles): %s", snapshots)
     if growth:

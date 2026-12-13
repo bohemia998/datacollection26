@@ -24,6 +24,7 @@ Note: AniList limits its API to about 30 requests per minute, so the scraper wai
 anilist-pipeline/
 ├── README.md
 ├── requirements.txt
+├── requirements-dev.txt    pytest, only needed to run the tests
 ├── airflow_dag.py          Airflow DAG
 ├── docker-compose.yaml     runs Airflow in Docker
 ├── docker/Dockerfile       Airflow image with Playwright and Chromium
@@ -35,11 +36,14 @@ anilist-pipeline/
 │   ├── loader.py           saving to SQLite and checking the data
 │   ├── analysis.py         charts from the database
 │   └── run_pipeline.py     runs all steps once without Airflow
+├── tests/
+│   ├── test_cleaner.py     tests for the cleaning functions
+│   └── test_loader.py      tests for loading into SQLite
 ├── data/
 │   ├── raw/                raw JSON from the scraper
 │   ├── processed/          clean CSV
 │   └── output.db           SQLite database
-├── reports/                charts and summary
+├── reports/                charts, summary and cleaning_report.json
 └── logs/successful_run/    logs of a successful DAG run
 ```
 
@@ -136,6 +140,10 @@ Tasks: `scrape_anilist`, `clean_data`, `load_to_sqlite`, `validate_db`, `analyze
 - missing format or status becomes `UNKNOWN`
 - missing episodes or score stay empty (NULL), because putting 0 would make the averages wrong
 - impossible values (score above 100, episodes 0 or less) become NULL
+- movies use "Release Date" instead of "Start Date", both are mapped to `start_date`
+- new columns: `is_finished` (1 if status is FINISHED) and `total_minutes` (episodes x episode length, NULL if unknown)
+- producers and synonyms are cleaned and saved as separate lists
+- cleaning report: `reports/cleaning_report.json` (and a copy next to every clean CSV) shows how many duplicates were removed, how many values could not be parsed, how many invalid values became NULL, and the NULL count of every column
 
 ## Database
 
@@ -144,21 +152,33 @@ The schema is in `sql/schema.sql`. Tables:
 - `anime`: one row per anime, `anilist_id` is the primary key
 - `genres` and `anime_genres`: genres of each anime (many to many)
 - `anime_history`: popularity and scores of each anime for every day the DAG runs
+- `tags` and `anime_tags`: tags of each anime (many to many)
+- `producers` and `anime_producers`: producers of each anime (many to many)
+- `anime_synonyms`: alternative titles, one row per synonym
 - `pipeline_runs`: one row for every load
+
+An older `output.db` is updated automatically: the loader adds the new columns (`is_finished`, `total_minutes`) with `ALTER TABLE` and creates the new tables.
 
 Data is loaded with `INSERT ... ON CONFLICT DO UPDATE`, so running the DAG again does not create duplicates, it only updates the numbers.
 
 ## Extra features
 
 1. Daily history. The `anime` table keeps the newest numbers, and `anime_history` saves a copy for each day. This way the daily DAG makes sense: after a few days we can see which anime grow faster. The `validate_db` log shows the titles that gained the most popularity since the previous day.
-2. Analysis. The last task reads the database and saves 4 charts to `reports/`: top 10 genres, average score by format, anime by release year and score vs popularity. It also writes `reports/summary.md` with the main numbers.
+2. Analysis. The last task reads the database and saves up to 9 charts to `reports/`: top 10 genres, average score by format, anime by release year, score vs popularity, top studios, average score by source material, episodes vs popularity, top tags, and the biggest popularity gain between the last two daily snapshots (this one appears when the database has at least 2 days of history). It also writes `reports/summary.md` and `summary.json` with the main numbers.
+3. Cleaning report. Every cleaning run saves `reports/cleaning_report.json` with the counts of all fixes.
+4. Tests. Unit tests for the cleaning functions and the loader. Install pytest and run from the project folder:
+
+   ```bash
+   pip install -r requirements-dev.txt
+   python -m pytest -v
+   ```
 
 ## Expected output
 
 - `data/raw/anime_raw_<time>.json`, around 240 records
 - `data/processed/anime_clean_<time>.csv`, at least 200 rows
 - `data/output.db` with at least 200 rows in `anime`
-- charts and `summary.md` in `reports/`
+- charts, `summary.md` and `cleaning_report.json` in `reports/`
 - in Airflow all 5 tasks are green, the `validate_db` log ends with `VALIDATION PASSED`
 
 Some queries to check the database:
@@ -167,6 +187,9 @@ Some queries to check the database:
 SELECT COUNT(*) FROM anime;
 SELECT format, COUNT(*), ROUND(AVG(average_score), 1) FROM anime GROUP BY format;
 SELECT g.name, COUNT(*) FROM anime_genres JOIN genres g USING(genre_id) GROUP BY g.name ORDER BY 2 DESC LIMIT 10;
+SELECT t.name, COUNT(*) FROM anime_tags JOIN tags t USING(tag_id) GROUP BY t.name ORDER BY 2 DESC LIMIT 10;
+SELECT main_studio, COUNT(*), ROUND(AVG(average_score), 1) FROM anime GROUP BY main_studio ORDER BY 2 DESC LIMIT 10;
+SELECT title, total_minutes FROM anime WHERE total_minutes IS NOT NULL ORDER BY total_minutes DESC LIMIT 5;
 SELECT snapshot_date, COUNT(*) FROM anime_history GROUP BY snapshot_date;
 SELECT * FROM pipeline_runs;
 ```

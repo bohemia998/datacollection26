@@ -13,7 +13,9 @@ CREATE TABLE IF NOT EXISTS anime (
     format         TEXT    NOT NULL,             -- TV, MOVIE, OVA, ONA, TV_SHORT, SPECIAL, MUSIC, UNKNOWN
     episodes       INTEGER CHECK (episodes IS NULL OR episodes > 0),
     duration_min   INTEGER CHECK (duration_min IS NULL OR duration_min > 0),
+    total_minutes  INTEGER,                      -- episodes x duration_min, NULL if unknown
     status         TEXT    NOT NULL,             -- FINISHED, RELEASING, NOT_YET_RELEASED ...
+    is_finished    INTEGER,                      -- 1 if status is FINISHED, else 0
     start_date     TEXT,                         -- ISO 8601 YYYY-MM-DD
     end_date       TEXT,
     season         TEXT    CHECK (season IS NULL OR season IN ('WINTER','SPRING','SUMMER','FALL')),
@@ -43,6 +45,37 @@ CREATE TABLE IF NOT EXISTS anime_genres (
     anilist_id INTEGER NOT NULL REFERENCES anime(anilist_id) ON DELETE CASCADE,
     genre_id   INTEGER NOT NULL REFERENCES genres(genre_id),
     PRIMARY KEY (anilist_id, genre_id)
+);
+
+-- Tags (Shounen, Time Skip, Gore ...) in the same many-to-many form as genres.
+CREATE TABLE IF NOT EXISTS tags (
+    tag_id  INTEGER PRIMARY KEY AUTOINCREMENT,
+    name    TEXT NOT NULL UNIQUE
+);
+
+CREATE TABLE IF NOT EXISTS anime_tags (
+    anilist_id INTEGER NOT NULL REFERENCES anime(anilist_id) ON DELETE CASCADE,
+    tag_id     INTEGER NOT NULL REFERENCES tags(tag_id),
+    PRIMARY KEY (anilist_id, tag_id)
+);
+
+-- Producers (companies behind the anime), many-to-many.
+CREATE TABLE IF NOT EXISTS producers (
+    producer_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name        TEXT NOT NULL UNIQUE
+);
+
+CREATE TABLE IF NOT EXISTS anime_producers (
+    anilist_id  INTEGER NOT NULL REFERENCES anime(anilist_id) ON DELETE CASCADE,
+    producer_id INTEGER NOT NULL REFERENCES producers(producer_id),
+    PRIMARY KEY (anilist_id, producer_id)
+);
+
+-- Alternative titles (one row per synonym), useful for searching by any name.
+CREATE TABLE IF NOT EXISTS anime_synonyms (
+    anilist_id INTEGER NOT NULL REFERENCES anime(anilist_id) ON DELETE CASCADE,
+    synonym    TEXT    NOT NULL,
+    PRIMARY KEY (anilist_id, synonym)
 );
 
 -- One row per anime per day: how popularity and scores change over time.

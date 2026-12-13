@@ -14,12 +14,15 @@ Steps
    keep NULL where a value really does not exist (e.g. episodes of an anime
    that is still airing), derive season_year from start_date when possible.
 6. Validate ranges and make sure at least MIN_CLEAN_RECORDS rows remain.
+7. Derive extra columns: is_finished, total_minutes (episodes x episode length).
+8. Write a cleaning report (JSON) with counts of every fix.
 """
 import argparse
 import json
 import logging
 import re
 import unicodedata
+from datetime import datetime, timezone
 from pathlib import Path
 
 import pandas as pd
@@ -38,6 +41,7 @@ FIELD_MAP = {
     "Duration": "duration",
     "Status": "status",
     "Start Date": "start_date",
+    "Release Date": "start_date",  # movies use this label instead of "Start Date"
     "End Date": "end_date",
     "Season": "season",
     "Average Score": "average_score",
@@ -47,6 +51,8 @@ FIELD_MAP = {
     "Favorites": "favorites",
     "Studio": "studios",
     "Studios": "studios",
+    "Producers": "producers",
+    "Synonyms": "synonyms",
     "Source": "source",
     "Genres": "genres",
     "Romaji": "title_romaji",
@@ -55,6 +61,14 @@ FIELD_MAP = {
 }
 
 SEASONS = {"WINTER", "SPRING", "SUMMER", "FALL"}
+
+OUTPUT_COLUMNS = [
+    "anilist_id", "title", "title_romaji", "title_native", "format", "episodes",
+    "duration_min", "total_minutes", "status", "is_finished", "start_date", "end_date",
+    "season", "season_year", "average_score", "mean_score", "popularity", "favorites",
+    "main_studio", "studios", "producers", "source", "genres", "tags", "synonyms",
+    "description", "url", "scraped_at",
+]
 
 
 # Small parsing helpers, each one handles one type of field.
@@ -116,7 +130,7 @@ def split_season(value):
 
 def split_list(value):
     """Genres and studios come one per line, we return a clean list without repeats."""
-    if not value:
+    if value is None or (isinstance(value, float) and pd.isna(value)) or value == "":
         return []
     items = [normalize_text(x) for x in re.split(r"[\n,]", str(value))]
     seen, result = set(), []
@@ -193,6 +207,11 @@ def clean(df):
     df["title_romaji"] = df["title_romaji"].fillna(df["title_h1"])
 
     # 4. Type conversions
+    # Count how many raw values exist before parsing, so the report can show
+    # how many of them could not be converted (they become NULL).
+    parse_columns = ["episodes", "popularity", "favorites", "average_score", "mean_score",
+                     "duration", "start_date", "end_date", "season"]
+    raw_present = {c: int(df[c].map(normalize_text).notna().sum()) for c in parse_columns}
     for column in ["episodes", "popularity", "favorites", "average_score", "mean_score"]:
         df[column] = df[column].map(to_int).astype("Int64")
     df["duration_min"] = df["duration"].map(duration_to_minutes).astype("Int64")
@@ -208,12 +227,36 @@ def clean(df):
     df["studios"] = studios.map(lambda s: "; ".join(s) or None)
     df["main_studio"] = studios.map(lambda s: s[0] if s else None)
     df["tags"] = df["tags"].map(lambda t: "; ".join(split_list("\n".join(t))) or None)
+    df["producers"] = df["producers"].map(lambda v: "; ".join(split_list(v)) or None)
+    df["synonyms"] = df["synonyms"].map(lambda v: "; ".join(split_list(v)) or None)
+
+    report["unparsed_values_became_null"] = {
+        "episodes": raw_present["episodes"] - int(df["episodes"].notna().sum()),
+        "popularity": raw_present["popularity"] - int(df["popularity"].notna().sum()),
+        "favorites": raw_present["favorites"] - int(df["favorites"].notna().sum()),
+        "average_score": raw_present["average_score"] - int(df["average_score"].notna().sum()),
+        "mean_score": raw_present["mean_score"] - int(df["mean_score"].notna().sum()),
+        "duration": raw_present["duration"] - int(df["duration_min"].notna().sum()),
+        "start_date": raw_present["start_date"] - int(df["start_date"].notna().sum()),
+        "end_date": raw_present["end_date"] - int(df["end_date"].notna().sum()),
+        "season": raw_present["season"] - int(df["season"].notna().sum()),
+    }
 
     # 5. Invalid values become NULL (scores are percentages, counts must be positive)
+    bad_scores = 0
     for column in ["average_score", "mean_score"]:
-        df.loc[(df[column] < 0) | (df[column] > 100), column] = pd.NA
-    df.loc[df["episodes"] <= 0, "episodes"] = pd.NA
-    df.loc[df["duration_min"] <= 0, "duration_min"] = pd.NA
+        bad = (df[column] < 0) | (df[column] > 100)
+        bad_scores += int(bad.sum())
+        df.loc[bad, column] = pd.NA
+    bad_episodes = df["episodes"] <= 0
+    bad_duration = df["duration_min"] <= 0
+    report["invalid_values_set_to_null"] = {
+        "scores_out_of_range": bad_scores,
+        "episodes_not_positive": int(bad_episodes.sum()),
+        "duration_not_positive": int(bad_duration.sum()),
+    }
+    df.loc[bad_episodes, "episodes"] = pd.NA
+    df.loc[bad_duration, "duration_min"] = pd.NA
 
     # 6. Missing values
     report["missing_before_fill"] = {
@@ -227,19 +270,46 @@ def clean(df):
     df["status"] = df["status"].fillna("UNKNOWN")
     # season_year can be recovered from the start date for older titles
     from_date = pd.to_datetime(df["start_date"], errors="coerce").dt.year.astype("Int64")
+    report["season_year_recovered_from_start_date"] = int(
+        (df["season_year"].isna() & from_date.notna()).sum())
+    # season_year and the year of start_date should agree (a winter season can
+    # start in December of the previous year, so we only report, we do not change).
+    mismatch = df["season_year"].notna() & from_date.notna() & (df["season_year"] != from_date)
+    report["season_year_differs_from_start_year"] = int(mismatch.sum())
     df["season_year"] = df["season_year"].fillna(from_date)
     # episodes, scores, studio stay NULL: the value really is unknown
     # (e.g. still airing or not rated yet) and a fake 0 would break averages.
 
-    columns = [
-        "anilist_id", "title", "title_romaji", "title_native", "format", "episodes",
-        "duration_min", "status", "start_date", "end_date", "season", "season_year",
-        "average_score", "mean_score", "popularity", "favorites", "main_studio",
-        "studios", "source", "genres", "tags", "description", "url", "scraped_at",
-    ]
-    df = df[columns].sort_values("popularity", ascending=False, na_position="last")
+    # 7. Derived columns
+    df["is_finished"] = (df["status"] == "FINISHED").astype(int)
+    # Total watch time. NULL when episodes or episode length is unknown.
+    df["total_minutes"] = (df["episodes"] * df["duration_min"]).astype("Int64")
+    report["derived_columns"] = {
+        "finished_titles": int(df["is_finished"].sum()),
+        "total_minutes_available": int(df["total_minutes"].notna().sum()),
+    }
+
+    df = df[OUTPUT_COLUMNS].sort_values("popularity", ascending=False, na_position="last")
     report["clean_rows"] = len(df)
+    report["null_count_per_column"] = {c: int(df[c].isna().sum()) for c in OUTPUT_COLUMNS}
     return df.reset_index(drop=True), report
+
+
+def write_report(report, raw_path, output_path):
+    """Save the cleaning report as JSON: reports/cleaning_report.json (latest run)
+    and a copy next to the clean CSV (one per run)."""
+    full = {
+        "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "input_file": str(raw_path),
+        "output_file": str(output_path),
+        **report,
+    }
+    text = json.dumps(full, ensure_ascii=False, indent=2)
+    config.REPORTS_DIR.mkdir(parents=True, exist_ok=True)
+    (config.REPORTS_DIR / "cleaning_report.json").write_text(text, encoding="utf-8")
+    Path(output_path).parent.mkdir(parents=True, exist_ok=True)
+    Path(output_path).with_suffix(".report.json").write_text(text, encoding="utf-8")
+    log.info("Cleaning report saved to %s", config.REPORTS_DIR / "cleaning_report.json")
 
 
 def run(raw_path, output_path):
@@ -250,6 +320,7 @@ def run(raw_path, output_path):
     df, report = clean(flatten(records))
     for key, value in report.items():
         log.info("Cleaning report | %s: %s", key, value)
+    write_report(report, raw_path, output_path)
 
     if len(df) < config.MIN_CLEAN_RECORDS:
         raise ValueError(
