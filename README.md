@@ -24,7 +24,6 @@ Note: AniList limits its API to about 30 requests per minute, so the scraper wai
 anilist-pipeline/
 ├── README.md
 ├── requirements.txt
-├── requirements-dev.txt    pytest, only needed to run the tests
 ├── airflow_dag.py          Airflow DAG
 ├── docker-compose.yaml     runs Airflow in Docker
 ├── docker/Dockerfile       Airflow image with Playwright and Chromium
@@ -126,6 +125,7 @@ Tasks: `scrape_anilist`, `clean_data`, `load_to_sqlite`, `validate_db`, `analyze
 - 2 retries with 5 minutes between them
 - every task writes what it did to the log (number of records, file names, cleaning report)
 - `validate_db` checks that there are at least 200 rows, no duplicate ids and no empty titles, otherwise the task fails
+- failure alert: if a task still fails after the retries, an ERROR line with the task, run and error goes to the task log and to `logs/failures.log`; every retry is logged as a warning
 
 ## Cleaning
 
@@ -169,7 +169,7 @@ Data is loaded with `INSERT ... ON CONFLICT DO UPDATE`, so running the DAG again
 4. Tests. Unit tests for the cleaning functions and the loader. Install pytest and run from the project folder:
 
    ```bash
-   pip install -r requirements-dev.txt
+   pip install -r requirements.txt
    python -m pytest -v
    ```
 

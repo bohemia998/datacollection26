@@ -153,3 +153,8 @@ def test_clean_report_has_null_counts_for_every_column():
     df, report = run_clean([make_record(1)])
     assert set(report["null_count_per_column"]) == set(cleaner.OUTPUT_COLUMNS)
     assert report["clean_rows"] == 1
+
+
+def test_split_list_keeps_commas_inside_synonyms():
+    raw = "Клинок, рассекающий демонов\nKimetsu no Yaiba"
+    assert cleaner.split_list(raw, sep="\n") == ["Клинок, рассекающий демонов", "Kimetsu no Yaiba"]

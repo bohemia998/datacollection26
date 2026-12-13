@@ -1,21 +1,52 @@
 {
-  "generated_at": "2026-12-01T18:46:36+00:00",
-  "titles": 240,
-  "titles_with_score": 0,
-  "mean_average_score": NaN,
+  "generated_at": "2026-12-13T18:23:56+00:00",
+  "titles": 241,
+  "titles_with_score": 240,
+  "mean_average_score": 79.1,
   "most_common_format": "TV",
   "most_common_genre": "Action",
-  "best_rated_genre_min10": null,
+  "best_rated_genre_min10": "Drama (80.7)",
   "year_range": [
     1986,
     2026
   ],
-  "spearman_popularity_vs_score": NaN,
+  "spearman_popularity_vs_score": 0.27,
+  "spearman_episodes_vs_popularity": 0.2,
+  "top_studio": "bones (18 titles)",
+  "best_rated_source_min3": "WEB_NOVEL (82.7)",
+  "most_common_tag": "Male Protagonist",
+  "finished_titles": 239,
+  "total_watch_time_hours": 2407.9,
   "history_snapshots": [
     {
       "snapshot_date": "2026-12-01",
       "titles": 240
+    },
+    {
+      "snapshot_date": "2026-12-13",
+      "titles": 240
     }
   ],
-  "top5_by_score": []
+  "top5_by_score": [
+    {
+      "title": "Chainsaw Man – The Movie: Reze Arc",
+      "average_score": 90
+    },
+    {
+      "title": "Fullmetal Alchemist: Brotherhood",
+      "average_score": 90
+    },
+    {
+      "title": "Frieren: Beyond Journey’s End",
+      "average_score": 90
+    },
+    {
+      "title": "Kaguya-sama: Love is War -Ultra Romantic-",
+      "average_score": 89
+    },
+    {
+      "title": "Steins;Gate",
+      "average_score": 89
+    }
+  ]
 }

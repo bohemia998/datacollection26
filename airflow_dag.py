@@ -8,6 +8,9 @@ Tasks in order: scrape_anilist, clean_data, load_to_sqlite, validate_db, analyze
 * retries=2 with a 5 minute pause: a slow site or a network error does not
   fail the run immediately
 * every step logs what it did (counts, files, cleaning report, validation)
+* failure alert: when a task fails after all retries, on_failure_callback
+  writes an ERROR line (task, run, try number, error) to the task log and
+  adds the same line to logs/failures.log; every retry is logged as a WARNING
 * file names contain the run timestamp, so every run keeps its own raw and
   clean files; each task passes its output path to the next one via XCom
 """
@@ -29,6 +32,44 @@ if PROJECT_DIR not in sys.path:
     sys.path.insert(0, PROJECT_DIR)
 
 log = logging.getLogger("anilist_pipeline")
+
+
+def _alert(context, kind):
+    """Write one short line about a failed or retried task.
+
+    Goes to the task log (ERROR or WARNING) and, for failures, also to
+    logs/failures.log, so all failures of the pipeline are in one file.
+    The callback must never crash itself, so writing the file is wrapped in try.
+    """
+    ti = context.get("ti") or context.get("task_instance")
+    line = "TASK %s | dag=%s task=%s run=%s try=%s | error: %s" % (
+        kind,
+        getattr(ti, "dag_id", "?"),
+        getattr(ti, "task_id", "?"),
+        getattr(ti, "run_id", context.get("run_id", "?")),
+        getattr(ti, "try_number", "?"),
+        repr(context.get("exception")),
+    )
+    if kind == "FAILED":
+        log.error(line)
+        try:
+            alerts = Path(PROJECT_DIR) / "logs" / "failures.log"
+            alerts.parent.mkdir(parents=True, exist_ok=True)
+            stamp = datetime.now(timezone.utc).isoformat(timespec="seconds")
+            with alerts.open("a", encoding="utf-8") as f:
+                f.write(f"{stamp} {line}\n")
+        except OSError as err:
+            log.warning("Could not write logs/failures.log: %s", err)
+    else:
+        log.warning(line)
+
+
+def notify_failure(context):
+    _alert(context, "FAILED")
+
+
+def notify_retry(context):
+    _alert(context, "RETRY")
 
 
 def scrape_task(**_):
@@ -69,6 +110,8 @@ default_args = {
     "retries": 2,
     "retry_delay": timedelta(minutes=5),
     "execution_timeout": timedelta(minutes=60),
+    "on_failure_callback": notify_failure,  # failure alert, see _alert above
+    "on_retry_callback": notify_retry,
 }
 
 with DAG(

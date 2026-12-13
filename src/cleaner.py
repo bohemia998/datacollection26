@@ -128,11 +128,13 @@ def split_season(value):
     return match.group(1).upper(), int(match.group(2))
 
 
-def split_list(value):
-    """Genres and studios come one per line, we return a clean list without repeats."""
+def split_list(value, sep=r"[\n,]"):
+    """Genres and studios come one per line, we return a clean list without repeats.
+    Synonyms and producers can have a comma inside one name, so for them we
+    split only by new lines (sep="\\n")."""
     if value is None or (isinstance(value, float) and pd.isna(value)) or value == "":
         return []
-    items = [normalize_text(x) for x in re.split(r"[\n,]", str(value))]
+    items = [normalize_text(x) for x in re.split(sep, str(value))]
     seen, result = set(), []
     for item in items:
         if item and item.lower() not in seen:
@@ -227,8 +229,8 @@ def clean(df):
     df["studios"] = studios.map(lambda s: "; ".join(s) or None)
     df["main_studio"] = studios.map(lambda s: s[0] if s else None)
     df["tags"] = df["tags"].map(lambda t: "; ".join(split_list("\n".join(t))) or None)
-    df["producers"] = df["producers"].map(lambda v: "; ".join(split_list(v)) or None)
-    df["synonyms"] = df["synonyms"].map(lambda v: "; ".join(split_list(v)) or None)
+    df["producers"] = df["producers"].map(lambda v: "; ".join(split_list(v, sep="\n")) or None)
+    df["synonyms"] = df["synonyms"].map(lambda v: "; ".join(split_list(v, sep="\n")) or None)
 
     report["unparsed_values_became_null"] = {
         "episodes": raw_present["episodes"] - int(df["episodes"].notna().sum()),
